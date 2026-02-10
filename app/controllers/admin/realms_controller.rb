@@ -1,0 +1,56 @@
+# app/controllers/admin/realms_controller.rb
+class Admin::RealmsController < Admin::BaseController
+  before_action :set_realm, only: [:show, :edit, :update, :destroy]
+
+  def index
+    @realms = Realm.order(:name)
+
+    if params[:search].present?
+      @realms = @realms.where("realms.name LIKE ?", "%#{params[:search]}%")
+    end
+
+    @realms = @realms.page(params[:page]).per(25)
+  end
+
+  def show
+  end
+
+  def new
+    @realm = Realm.new
+  end
+
+  def edit
+  end
+
+  def create
+    @realm = Realm.new(realm_params)
+    if @realm.save
+      redirect_to admin_realms_path, notice: "Realm created successfully."
+    else
+      render :new, status: :unprocessable_entity
+    end
+  end
+
+  def update
+    if @realm.update(realm_params)
+      redirect_to admin_realms_path, notice: "Realm updated successfully."
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @realm.destroy
+    redirect_to admin_realms_path, notice: "Realm deleted."
+  end
+
+  private
+
+  def set_realm
+    @realm = Realm.find(params[:id])
+  end
+
+  def realm_params
+    params.expect(realm: [:name, :color, :shield_image])
+  end
+end

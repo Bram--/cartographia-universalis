@@ -1,0 +1,33 @@
+<tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_religion_path(religion) %>')" style="cursor: pointer;">
+  <td>
+    <div class="religion-identity">
+      <% if religion.color.present? %>
+        <span class="color-dot" style="background:<%= religion.color %>;"></span>
+      <% end %>
+      <span><%= religion.name %></span>
+    </div>
+  </td>
+  <td>
+    <% if religion.group.present? %>
+      <span class="badge badge-group"><%= religion.group %></span>
+    <% else %>
+      <span class="text-muted">—</span>
+    <% end %>
+  </td>
+  <td class="text-center">
+    <span class="count-badge"><%= religion.areas_as_1444_religion.size %></span>
+  </td>
+  <td class="text-center">
+    <span class="count-badge"><%= religion.areas_as_1618_religion.size %></span>
+  </td>
+  <td class="text-right">
+    <div class="action-buttons" onclick="event.stopPropagation()">
+      <%= link_to edit_admin_religion_path(religion), class: "btn-action", title: "Edit" do %>
+        <i class="fa-solid fa-pen"></i>
+      <% end %>
+      <%= button_to admin_religion_path(religion), method: :delete, class: "btn-action btn-action-danger", title: "Delete", data: { turbo_confirm: "Delete #{religion.name}?" } do %>
+        <i class="fa-solid fa-trash"></i>
+      <% end %>
+    </div>
+  </td>
+</tr>

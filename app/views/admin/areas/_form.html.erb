@@ -1,0 +1,124 @@
+<%= form_with model: [:admin, @area], class: "area-form" do |f| %>
+  <% if @area.errors.any? %>
+    <div class="alert alert-error">
+      <strong><%= pluralize(@area.errors.count, "error") %> prevented saving:</strong>
+      <ul>
+        <% @area.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="inline-form">
+    <div class="form-group">
+      <%= f.label :name, class: "form-label" %>
+      <%= f.text_field :name, class: "form-input", required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :religion_1444_id, "Religion 1444", class: "form-label" %>
+      <%= f.collection_select :religion_1444_id, Religion.order(:name), :id, :name,
+                              { include_blank: "Select Religion" }, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :religion_1618_id, "Religion 1618", class: "form-label" %>
+      <%= f.collection_select :religion_1618_id, Religion.order(:name), :id, :name,
+                              { include_blank: "Select Religion" }, class: "form-input" %>
+    </div>
+  </div>
+
+  <%# ── Polygon Map Picker ─────────────────────────────────────────── %>
+  <%# ── Polygon Map Picker ─────────────────────────────────────────── %>
+  <%
+    map_layers = [
+      { url: asset_path('1444.jpg'), label: '1444' },
+      { url: asset_path('1618.jpg'), label: '1618' },
+    ]
+
+    # Fetch polygons for all other areas to display as context
+    other_areas = Area.all_polygons_except(@area.id)
+
+    map_picker_data = {
+      controller:                    "map-picker",
+      map_picker_image_width_value:  7731,
+      map_picker_image_height_value: 4611,
+      map_picker_mode_value:         "polygon",
+      map_picker_maps_value:         map_layers.to_json,
+      map_picker_active_map_value:   0,
+      map_picker_polygon_color_value: "#f59e0b",
+      map_picker_overlay_polygons_value: other_areas.to_json # Pass overlays here
+    }
+
+    if @area.polygon_coordinates.present?
+      map_picker_data[:map_picker_polygon_value] = @area.polygon_coordinates.to_json
+    end
+  %>
+
+  <%= tag.div class: "form-group", data: map_picker_data do %>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+      <label class="form-label" style="margin-bottom:0;">
+        Area Polygon
+        <span data-map-picker-target="polygonStatus" class="polygon-point-count"></span>
+      </label>
+
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <%# --- New Toggle Button --- %>
+        <button type="button"
+                class="btn btn-outline btn-sm"
+                data-map-picker-target="overlayToggleBtn"
+                data-action="map-picker#toggleOverlays">
+          <i class="fa-solid fa-eye"></i> Show Other Areas
+        </button>
+
+        <span style="border-left: 1px solid #444; height: 20px; margin: 0 4px;"></span>
+
+        <button type="button"
+                class="btn btn-outline btn-sm"
+                data-map-picker-target="drawBtn"
+                data-action="map-picker#startDrawing">
+          <i class="fa-solid fa-draw-polygon"></i> Draw
+        </button>
+
+        <button type="button"
+                class="btn btn-outline btn-sm"
+                data-action="map-picker#undoLastPoint">
+          <i class="fa-solid fa-undo"></i> Undo
+        </button>
+
+        <button type="button"
+                class="btn btn-outline btn-sm"
+                style="color: var(--danger, #ef4444);"
+                data-action="map-picker#clearPolygon">
+          <i class="fa-solid fa-trash"></i> Clear
+        </button>
+
+        <button type="button"
+                class="btn btn-outline btn-sm"
+                data-map-picker-target="toggleBtn"
+                data-action="map-picker#toggleMap">
+          <i class="fa-solid fa-layer-group"></i> Switch to 1618
+        </button>
+      </div>
+    </div>
+
+    <div data-map-picker-target="container"
+         style="width:100%; height:500px; border-radius:8px; border:1px solid var(--border-color, #333); cursor:crosshair;">
+    </div>
+
+    <%= f.hidden_field :polygon_coordinates,
+                       value: @area.polygon_coordinates.present? ? @area.polygon_coordinates.to_json : "",
+                       data: { map_picker_target: "polygonData" } %>
+
+    <p class="form-hint" style="margin-top:0.5rem; font-size:0.85rem; color:#999;">
+      Click <strong>Show Other Areas</strong> to see existing boundaries. Click <strong>Draw</strong> to start drawing.
+    </p>
+  <% end %>
+
+  <div class="form-actions">
+    <%= link_to "Cancel", admin_areas_path, class: "btn btn-outline" %>
+    <%= f.submit class: "btn btn-gold" %>
+  </div>
+<% end %>

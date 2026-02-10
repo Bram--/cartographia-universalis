@@ -1,0 +1,20 @@
+<%# app/views/admin/realms/edit.html.erb %>
+<% content_for(:title) { "Edit #{@realm.name}" } %>
+<% content_for(:breadcrumb) do %>
+  <a href="<%= admin_root_path %>">Dashboard</a> /
+  <a href="<%= admin_realms_path %>">Realms</a> /
+  <span><%= @realm.name %></span>
+<% end %>
+
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="fa-solid fa-pen"></i>
+    Edit <%= @realm.name %>
+  </h1>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <%= render "form" %>
+  </div>
+</div>

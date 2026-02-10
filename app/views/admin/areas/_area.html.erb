@@ -1,0 +1,30 @@
+<tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_area_path(area) %>')" style="cursor: pointer;">
+  <td>
+    <div class="area-name">
+      <%= area.name %>
+    </div>
+  </td>
+  <td>
+    <span class="text-muted"><%= area.religion_1444&.name || "—" %></span>
+  </td>
+  <td>
+    <span class="text-muted"><%= area.religion_1618&.name || "—" %></span>
+  </td>
+  <td class="text-center">
+    <span class="count-badge"><%= area.provinces.size %></span>
+  </td>
+  <td class="text-center">
+    <%# --- Updated Coords Column --- %>
+    <%= area_polygon_badge(area) %>
+  </td>
+  <td class="text-right">
+    <div class="action-buttons" onclick="event.stopPropagation()">
+      <%= link_to edit_admin_area_path(area), class: "btn-action", title: "Edit" do %>
+        <i class="fa-solid fa-pen"></i>
+      <% end %>
+      <%= button_to admin_area_path(area), method: :delete, class: "btn-action btn-action-danger", title: "Delete", data: { turbo_confirm: "Delete #{area.name}?" } do %>
+        <i class="fa-solid fa-trash"></i>
+      <% end %>
+    </div>
+  </td>
+</tr>

@@ -1,0 +1,75 @@
+<% content_for(:title) { "Religions" } %>
+<% content_for(:breadcrumb) do %>
+  <a href="<%= admin_root_path %>">Dashboard</a> / <span>Religions</span>
+<% end %>
+
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="fa-solid fa-place-of-worship"></i>
+    Religions
+    <span class="count-badge"><%= @religions.total_count %></span>
+  </h1>
+  <%= link_to new_admin_religion_path, class: "btn btn-gold" do %>
+    <i class="fa-solid fa-plus"></i>
+    Add Religion
+  <% end %>
+</div>
+
+<!-- Filters -->
+<div class="card filters-card">
+  <div class="card-body">
+    <%= form_with url: admin_religions_path, method: :get, class: "filters-form", data: { turbo_frame: "_top" } do |f| %>
+      <div class="filter-group">
+        <label class="form-label">Search</label>
+        <%= f.search_field :search, value: params[:search], class: "form-input", placeholder: "Religion name..." %>
+      </div>
+
+      <div class="filter-group">
+        <label class="form-label">Group</label>
+        <%= f.select :group,
+                     @groups.map { |g| [g, g] },
+                     { include_blank: "All Groups" },
+                     class: "form-input" %>
+      </div>
+
+      <div class="filter-actions">
+        <%= f.submit "Filter", class: "btn btn-primary" %>
+        <%= link_to "Clear", admin_religions_path, class: "btn btn-outline" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+      <tr>
+        <th>Religion</th>
+        <th>Group</th>
+        <th class="text-center">Areas (1444)</th>
+        <th class="text-center">Areas (1618)</th>
+        <th class="text-right">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <%= render @religions %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if @religions.empty? %>
+    <div class="empty-state">
+      <i class="fa-solid fa-place-of-worship"></i>
+      <p>No religions found</p>
+    </div>
+  <% end %>
+</div>
+
+<!-- Pagination -->
+<% if @religions.total_pages > 1 %>
+  <div class="pagination-wrapper">
+    <%= paginate @religions %>
+  </div>
+<% end %>

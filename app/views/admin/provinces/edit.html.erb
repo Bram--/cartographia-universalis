@@ -1,0 +1,19 @@
+<% content_for(:title) { "Edit #{@province.name}" } %>
+<% content_for(:breadcrumb) do %>
+  <a href="<%= admin_root_path %>">Dashboard</a> /
+  <a href="<%= admin_provinces_path %>">Provinces</a> /
+  <span><%= @province.name %></span>
+<% end %>
+
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="fa-solid fa-pen"></i>
+    Edit <%= @province.name %>
+  </h1>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <%= render "form" %>
+  </div>
+</div>

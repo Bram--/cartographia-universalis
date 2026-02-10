@@ -1,0 +1,115 @@
+<%= form_with model: [:admin, @province], class: "province-form" do |f| %>
+  <% if @province.errors.any? %>
+    <div class="alert alert-error">
+      <strong><%= pluralize(@province.errors.count, "error") %> prevented
+        saving:</strong>
+      <ul>
+        <% @province.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="inline-form">
+    <div class="form-group">
+      <%= f.label :name, class: "form-label" %>
+      <%= f.text_field :name, class: "form-input", required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :area_id, "Area", class: "form-label" %>
+      <%= f.collection_select :area_id, Area.order(:name), :id, :name,
+                              { include_blank: "Select Area" }, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :owner_realm_1444_id, "1444 Owner", class: "form-label" %>
+      <%= f.collection_select :owner_realm_1444_id, Realm.order(:name), :id, :name, { include_blank: "None" }, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :owner_realm_1618_id, "1618 Owner", class: "form-label" %>
+      <%= f.collection_select :owner_realm_1618_id, Realm.order(:name), :id, :name, { include_blank: "None" }, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :province_size, "Size", class: "form-label" %>
+      <%= f.select :province_size,
+                   Province.province_sizes.keys.map { |s| [s.humanize, s] },
+                   { include_blank: "Select Size" }, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <label class="toggle-label">
+        <%= f.check_box :has_port, class: "toggle-input" %>
+        <span class="toggle-text">Has a port</span>
+      </label>
+    </div>
+  </div>
+
+  <%# ── Map Picker ──────────────────────────────────────────────────── %>
+  <%
+    map_layers = [
+      { url: asset_path('1444.jpg'), label: '1444' },
+      { url: asset_path('1618.jpg'), label: '1618' },
+    ]
+
+    map_picker_data = {
+      controller:                    "map-picker",
+      map_picker_image_width_value:  7731,
+      map_picker_image_height_value: 4611,
+      map_picker_mode_value:         "point",
+      map_picker_maps_value:         map_layers.to_json,
+      map_picker_active_map_value:   0,
+    }
+
+    map_picker_data[:map_picker_ai_x_value]       = @province.ai_x       if @province.ai_x
+    map_picker_data[:map_picker_ai_y_value]       = @province.ai_y       if @province.ai_y
+    map_picker_data[:map_picker_verified_x_value] = @province.verified_x if @province.verified_x
+    map_picker_data[:map_picker_verified_y_value] = @province.verified_y if @province.verified_y
+  %>
+
+  <%= tag.div class: "form-group", data: map_picker_data do %>
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem;">
+      <label class="form-label" style="margin-bottom:0;">
+        Map Location
+        <% if @province.verified_x.present? %>
+          <i class="fa-solid fa-check-circle text-success" title="Verified"></i>
+        <% end %>
+      </label>
+
+      <button type="button"
+              class="btn btn-outline btn-sm"
+              data-map-picker-target="toggleBtn"
+              data-action="map-picker#toggleMap">
+        <i class="fa-solid fa-layer-group"></i> Switch to 1618
+      </button>
+    </div>
+
+    <div data-map-picker-target="container"
+         style="width:100%; height:500px; border-radius:8px; border:1px solid var(--border-color, #333); cursor:crosshair;">
+    </div>
+
+    <%= f.hidden_field :verified_x, data: { map_picker_target: "coordX" } %>
+    <%= f.hidden_field :verified_y, data: { map_picker_target: "coordY" } %>
+
+    <p class="form-hint" style="margin-top:0.5rem; font-size:0.85rem; color:#999;">
+      Click the map to set the verified location.
+      <% if @province.verified_x.present? %>
+        Current: <span data-map-picker-target="coordDisplay">(<%= @province.verified_x %>, <%= @province.verified_y %>)</span>
+      <% elsif @province.ai_x.present? %>
+        AI estimate: (<%= @province.ai_x %>, <%= @province.ai_y %>) — click to verify.
+        <span data-map-picker-target="coordDisplay"></span>
+      <% else %>
+        No coordinates set yet.
+        <span data-map-picker-target="coordDisplay"></span>
+      <% end %>
+    </p>
+  <% end %>
+
+  <div class="form-actions">
+    <%= link_to "Cancel", admin_provinces_path, class: "btn btn-outline" %>
+    <%= f.submit class: "btn btn-gold" %>
+  </div>
+<% end %>

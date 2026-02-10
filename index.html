@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Europa 1444 Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+<div id="map"></div>
+
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="header-row">
+            <h3>Europa 1444</h3>
+            <button class="close-sidebar" id="closeSidebar">×</button>
+        </div>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search locations...">
+    </div>
+    <div class="sidebar-content" id="sidebarContent"></div>
+</div>
+
+<button class="toggle-sidebar" id="toggleSidebar">☰ Locations</button>
+
+<div class="info-panel">
+    <h3>Coordinates</h3>
+    <div class="coords" id="coords">Move mouse over map</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const imageUrl = 'images/1444.jpg';
+
+    const locationData = {
+        provinces: [
+            { name: "London", coords: [680, 1150], description: "Capital of England" },
+            { name: "Paris", coords: [580, 1320], description: "Capital of France" },
+            { name: "Rome", coords: [420, 1580], description: "Heart of the Papal States" },
+            { name: "Constantinople", coords: [350, 2150], description: "Byzantine Capital" },
+            { name: "Vienna", coords: [500, 1650], description: "Habsburg Capital" },
+            { name: "Moscow", coords: [650, 2450], description: "Capital of Muscovy" },
+            { name: "Stockholm", coords: [850, 1650], description: "Swedish Capital" },
+            { name: "Lisbon", coords: [280, 950], description: "Portuguese Capital" },
+            { name: "Madrid", coords: [320, 1080], description: "Castilian Capital" },
+            { name: "Amsterdam", coords: [660, 1350], description: "Dutch Trade Hub" },
+            { name: "Venice", coords: [450, 1580], description: "Venetian Republic" },
+            { name: "Krakow", coords: [560, 1800], description: "Polish Capital" }
+        ],
+        areas: [
+            { name: "British Isles", coords: [720, 1100], description: "England, Scotland, Ireland" },
+            { name: "Iberia", coords: [300, 1000], description: "Spain and Portugal" },
+            { name: "Scandinavia", coords: [850, 1550], description: "Nordic Kingdoms" },
+            { name: "Italy", coords: [420, 1550], description: "Italian Peninsula" },
+            { name: "Balkans", coords: [380, 1900], description: "Southeastern Europe" },
+            { name: "Low Countries", coords: [650, 1350], description: "Netherlands and Belgium" },
+            { name: "Germanic Lands", coords: [580, 1500], description: "Holy Roman Empire" },
+            { name: "Eastern Europe", coords: [600, 2000], description: "Poland, Lithuania, Russia" }
+        ],
+        realms: [
+            { name: "Kingdom of England", coords: [700, 1120], description: "House of Lancaster" },
+            { name: "Kingdom of France", coords: [550, 1280], description: "House of Valois" },
+            { name: "Holy Roman Empire", coords: [560, 1550], description: "Habsburg Dynasty" },
+            { name: "Ottoman Empire", coords: [320, 2100], description: "House of Osman" },
+            { name: "Crown of Castile", coords: [320, 1050], description: "Trastámara Dynasty" },
+            { name: "Kingdom of Portugal", coords: [280, 920], description: "House of Aviz" },
+            { name: "Republic of Venice", coords: [460, 1600], description: "Most Serene Republic" },
+            { name: "Duchy of Burgundy", coords: [600, 1350], description: "House of Valois-Burgundy" },
+            { name: "Grand Duchy of Lithuania", coords: [620, 1950], description: "Gediminid Dynasty" },
+            { name: "Kingdom of Poland", coords: [580, 1820], description: "Jagiellon Dynasty" },
+            { name: "Byzantine Empire", coords: [360, 2150], description: "Palaiologos Dynasty" },
+            { name: "Papal States", coords: [400, 1580], description: "Holy See" }
+        ],
+        tradeNodes: [
+            { name: "English Channel", coords: [660, 1280], description: "Major Western Trade Hub" },
+            { name: "Genoa", coords: [450, 1480], description: "Mediterranean Trade Center" },
+            { name: "Venice", coords: [460, 1620], description: "Eastern Mediterranean Hub" },
+            { name: "Lübeck", coords: [720, 1520], description: "Hanseatic League Center" },
+            { name: "Sevilla", coords: [250, 1020], description: "Atlantic Trade Gateway" },
+            { name: "Constantinople", coords: [350, 2180], description: "Silk Road Terminus" },
+            { name: "Novgorod", coords: [780, 2200], description: "Northern Russian Trade" },
+            { name: "Bordeaux", coords: [480, 1180], description: "French Atlantic Trade" },
+            { name: "Ragusa", coords: [380, 1820], description: "Adriatic Trade Hub" },
+            { name: "Alexandria", coords: [150, 2150], description: "Egyptian Trade Center" }
+        ]
+    };
+
+    const categoryConfig = {
+        provinces: { icon: 'provinces', label: 'Provinces', color: '#e74c3c' },
+        areas: { icon: 'areas', label: 'Areas', color: '#3498db' },
+        realms: { icon: 'realms', label: 'Realms', color: '#9b59b6' },
+        tradeNodes: { icon: 'trade-nodes', label: 'Trade Nodes', color: '#f39c12' }
+    };
+
+    let map;
+    let markers = {};
+
+
+
+    function initMap(imageWidth, imageHeight) {
+        const bounds = [[0, 0], [imageHeight, imageWidth]];
+
+        map = L.map('map', {
+            crs: L.CRS.Simple,
+            minZoom: -3,
+            maxZoom: 2,
+            zoomSnap: 0.25,
+            zoomDelta: 0.5
+        });
+
+        L.imageOverlay(imageUrl, bounds).addTo(map);
+
+        map.fitBounds(bounds);
+        map.setMaxBounds([[-imageHeight * 0.1, -imageWidth * 0.1], [imageHeight * 1.1, imageWidth * 1.1]]);
+
+        const gridSpacingX = Math.round(imageWidth / 10);
+        const gridSpacingY = Math.round(imageHeight / 10);
+        const gridColor = 'rgba(255, 255, 255, 0.3)';
+        const gridWeight = 1;
+
+        const getColumnLabel = (index) => {
+            let label = '';
+            let i = index;
+            while (i >= 0) {
+                label = String.fromCharCode(65 + (i % 26)) + label;
+                i = Math.floor(i / 26) - 1;
+            }
+            return label;
+        };
+
+        const gridLayer = L.layerGroup();
+
+        let colIndex = 0;
+        for (let x = 0; x <= imageWidth; x += gridSpacingX) {
+            const line = L.polyline([[0, x], [imageHeight, x]], {
+                color: gridColor,
+                weight: gridWeight,
+                interactive: false
+            });
+            gridLayer.addLayer(line);
+
+            if (x > 0 && x < imageWidth) {
+                const label = L.marker([imageHeight - 30, x - gridSpacingX / 2], {
+                    icon: L.divIcon({
+                        className: 'grid-label',
+                        html: getColumnLabel(colIndex - 1),
+                        iconSize: [40, 20],
+                        iconAnchor: [20, 10]
+                    }),
+                    interactive: false
+                });
+                gridLayer.addLayer(label);
+            }
+            colIndex++;
+        }
+
+        const lastColLabel = L.marker([imageHeight - 30, imageWidth - gridSpacingX / 2], {
+            icon: L.divIcon({
+                className: 'grid-label',
+                html: getColumnLabel(colIndex - 2),
+                iconSize: [40, 20],
+                iconAnchor: [20, 10]
+            }),
+            interactive: false
+        });
+        gridLayer.addLayer(lastColLabel);
+
+        let rowIndex = 1;
+        for (let y = 0; y <= imageHeight; y += gridSpacingY) {
+            const line = L.polyline([[y, 0], [y, imageWidth]], {
+                color: gridColor,
+                weight: gridWeight,
+                interactive: false
+            });
+            gridLayer.addLayer(line);
+
+            if (y > 0 && y < imageHeight) {
+                const label = L.marker([y - gridSpacingY / 2, 30], {
+                    icon: L.divIcon({
+                        className: 'grid-label',
+                        html: `${rowIndex}`,
+                        iconSize: [40, 20],
+                        iconAnchor: [20, 10]
+                    }),
+                    interactive: false
+                });
+                gridLayer.addLayer(label);
+                rowIndex++;
+            }
+        }
+
+        const lastRowLabel = L.marker([imageHeight - gridSpacingY / 2, 30], {
+            icon: L.divIcon({
+                className: 'grid-label',
+                html: `${rowIndex}`,
+                iconSize: [40, 20],
+                iconAnchor: [20, 10]
+            }),
+            interactive: false
+        });
+        gridLayer.addLayer(lastRowLabel);
+
+        gridLayer.addTo(map);
+
+        Object.keys(locationData).forEach(category => {
+            const config = categoryConfig[category];
+            markers[category] = L.layerGroup();
+
+            locationData[category].forEach(loc => {
+                const customIcon = L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="width: 12px; height: 12px; background: ${config.color}; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>`,
+                    iconSize: [12, 12],
+                    iconAnchor: [6, 6]
+                });
+
+                const marker = L.marker(loc.coords, { icon: customIcon })
+                    .bindPopup(`<b>${loc.name}</b><br><em>${config.label}</em><br>${loc.description}`);
+                markers[category].addLayer(marker);
+            });
+
+            markers[category].addTo(map);
+        });
+
+        const overlays = {
+            "Grid": gridLayer,
+            "Provinces": markers.provinces,
+            "Areas": markers.areas,
+            "Realms": markers.realms,
+            "Trade Nodes": markers.tradeNodes
+        };
+        L.control.layers(null, overlays, { position: 'bottomleft' }).addTo(map);
+
+        const coordsDisplay = document.getElementById('coords');
+        map.on('mousemove', (e) => {
+            const x = Math.round(e.latlng.lng);
+            const y = Math.round(e.latlng.lat);
+            const col = Math.floor(x / gridSpacingX);
+            const row = Math.floor(y / gridSpacingY) + 1;
+            const colLetter = getColumnLabel(Math.max(0, Math.min(col, 9)));
+            const rowNum = Math.max(1, Math.min(row, 10));
+            coordsDisplay.innerHTML = `Grid: ${colLetter}${rowNum} | X: ${x} | Y: ${y}`;
+        });
+
+        buildSidebar();
+    }
+
+
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function() {
+        const imageWidth = img.naturalWidth;
+        const imageHeight = img.naturalHeight;
+        initMap(imageWidth, imageHeight);
+    };
+
+    img.onerror = function() {
+        const imageWidth = 6374;
+        const imageHeight = 4611;
+        initMap(imageWidth, imageHeight);
+    };
+    img.src = imageUrl;
+
+
+    function buildSidebar() {
+        const content = document.getElementById('sidebarContent');
+        content.innerHTML = '';
+
+        Object.keys(locationData).forEach(category => {
+            const config = categoryConfig[category];
+            const items = locationData[category];
+
+            const categoryDiv = document.createElement('div');
+            categoryDiv.className = 'category';
+            categoryDiv.dataset.category = category;
+
+            const header = document.createElement('div');
+            header.className = 'category-header';
+            header.innerHTML = `
+                        <span class="category-title">
+                            <span class="category-icon ${config.icon}"></span>
+                            ${config.label}
+                        </span>
+                        <span>
+                            <span class="category-count">${items.length}</span>
+                            <span class="category-arrow">▼</span>
+                        </span>
+                    `;
+            header.addEventListener('click', () => {
+                categoryDiv.classList.toggle('collapsed');
+            });
+
+            const itemsDiv = document.createElement('div');
+            itemsDiv.className = 'category-items';
+
+            items.forEach(loc => {
+                const item = document.createElement('div');
+                item.className = 'location-item';
+                item.textContent = loc.name;
+                item.dataset.name = loc.name.toLowerCase();
+                item.addEventListener('click', () => {
+                    goToLocation(loc, config.label);
+                });
+                itemsDiv.appendChild(item);
+            });
+
+            categoryDiv.appendChild(header);
+            categoryDiv.appendChild(itemsDiv);
+            content.appendChild(categoryDiv);
+        });
+
+        const noResults = document.createElement('div');
+        noResults.className = 'no-results hidden';
+        noResults.id = 'noResults';
+        noResults.textContent = 'No locations found';
+        content.appendChild(noResults);
+    }
+
+    function goToLocation(loc, categoryLabel) {
+        if (map) {
+            map.setView(loc.coords, 0);
+            L.popup()
+                .setLatLng(loc.coords)
+                .setContent(`<b>${loc.name}</b><br><em>${categoryLabel}</em><br>${loc.description}`)
+                .openOn(map);
+        }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const query = e.target.value.toLowerCase().trim();
+        const items = document.querySelectorAll('.location-item');
+        const categories = document.querySelectorAll('.category');
+        let totalVisible = 0;
+
+        items.forEach(item => {
+            const name = item.dataset.name;
+            if (query === '' || name.includes(query)) {
+                item.classList.remove('hidden');
+                totalVisible++;
+            } else {
+                item.classList.add('hidden');
+            }
+        });
+
+        categories.forEach(cat => {
+            const visibleItems = cat.querySelectorAll('.location-item:not(.hidden)');
+            const countSpan = cat.querySelector('.category-count');
+            countSpan.textContent = visibleItems.length;
+
+            if (query !== '') {
+                cat.classList.remove('collapsed');
+            }
+        });
+
+        document.getElementById('noResults').classList.toggle('hidden', totalVisible > 0);
+    });
+
+    document.getElementById('closeSidebar').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.add('hidden');
+    });
+
+    document.getElementById('toggleSidebar').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('hidden');
+    });
+</script>
+
+</html>

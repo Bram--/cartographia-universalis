@@ -1,0 +1,68 @@
+<%# app/views/admin/realms/index.html.erb %>
+<% content_for(:title) { "Realms" } %>
+<% content_for(:breadcrumb) do %>
+  <a href="<%= admin_root_path %>">Dashboard</a> / <span>Realms</span>
+<% end %>
+
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="fa-solid fa-shield-halved"></i>
+    Realms
+    <span class="count-badge"><%= @realms.total_count %></span>
+  </h1>
+  <%= link_to new_admin_realm_path, class: "btn btn-gold" do %>
+    <i class="fa-solid fa-plus"></i>
+    Add Realm
+  <% end %>
+</div>
+
+<!-- Filters -->
+<div class="card filters-card">
+  <div class="card-body">
+    <%= form_with url: admin_realms_path, method: :get, class: "filters-form", data: { turbo_frame: "_top" } do |f| %>
+      <div class="filter-group">
+        <label class="form-label">Search</label>
+        <%= f.search_field :search, value: params[:search], class: "form-input", placeholder: "Realm name..." %>
+      </div>
+
+      <div class="filter-actions">
+        <%= f.submit "Filter", class: "btn btn-primary" %>
+        <%= link_to "Clear", admin_realms_path, class: "btn btn-outline" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+      <tr>
+        <th>Realm</th>
+        <th>Capital Area</th>
+        <th class="text-center">Provinces (1444)</th>
+        <th class="text-center">Provinces (1618)</th>
+        <th class="text-right">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <%= render @realms %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if @realms.empty? %>
+    <div class="empty-state">
+      <i class="fa-solid fa-shield-halved"></i>
+      <p>No realms found</p>
+    </div>
+  <% end %>
+</div>
+
+<!-- Pagination -->
+<% if @realms.total_pages > 1 %>
+  <div class="pagination-wrapper">
+    <%= paginate @realms %>
+  </div>
+<% end %>

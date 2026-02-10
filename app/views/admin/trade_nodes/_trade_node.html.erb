@@ -1,0 +1,36 @@
+<tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_trade_node_path(trade_node) %>')" style="cursor: pointer;">
+  <td>
+    <div class="trade-node-name">
+      <i class="fa-solid fa-<%= trade_node.is_maritime? ? 'anchor' : 'mountain-city' %>"
+         title="<%= trade_node.is_maritime? ? 'Maritime' : 'Inland' %>"></i>
+      <span><%= trade_node.name %></span>
+    </div>
+  </td>
+  <td class="text-center">
+    <% if trade_node.is_maritime? %>
+      <span class="badge badge-maritime">Maritime</span>
+    <% else %>
+      <span class="badge badge-inland">Inland</span>
+    <% end %>
+  </td>
+  <td class="text-center">
+    <% if trade_node.x && trade_node.y %>
+      <i class="fa-solid fa-map-location-dot" title="(<%= trade_node.x %>, <%= trade_node.y %>)"></i>
+      <% if trade_node.verified? %>
+        <i class="fa-solid fa-check-circle text-success"></i>
+      <% end %>
+    <% else %>
+      <span class="text-muted">—</span>
+    <% end %>
+  </td>
+  <td class="text-right">
+    <div class="action-buttons" onclick="event.stopPropagation()">
+      <%= link_to edit_admin_trade_node_path(trade_node), class: "btn-action", title: "Edit" do %>
+        <i class="fa-solid fa-pen"></i>
+      <% end %>
+      <%= button_to admin_trade_node_path(trade_node), method: :delete, class: "btn-action btn-action-danger", title: "Delete", data: { turbo_confirm: "Delete #{trade_node.name}?" } do %>
+        <i class="fa-solid fa-trash"></i>
+      <% end %>
+    </div>
+  </td>
+</tr>

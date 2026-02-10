@@ -1,0 +1,176 @@
+<%= form_with model: [:admin, @realm], class: "realm-form", html: { multipart: true } do |f| %>
+  <% if @realm.errors.any? %>
+    <div class="alert alert-error">
+      <strong><%= pluralize(@realm.errors.count, "error") %> prevented saving:</strong>
+      <ul>
+        <% @realm.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="compact-form-grid">
+    <div class="form-group">
+      <%= f.label :name, class: "form-label" %>
+      <%= f.text_field :name, class: "form-input form-input-sm", required: true, autofocus: true %>
+    </div>
+  </div>
+
+  <!-- Shield Upload -->
+  <div class="form-group" data-controller="file-drop">
+    <label class="form-label">Shield Image</label>
+
+    <div class="file-drop-zone"
+         data-file-drop-target="zone"
+         data-action="dragover->file-drop#dragover
+                      dragleave->file-drop#dragleave
+                      drop->file-drop#drop
+                      click->file-drop#click">
+
+      <% if @realm.shield_image.attached? %>
+        <div class="file-drop-preview" data-file-drop-target="preview">
+          <%= image_tag @realm.shield_image.variant(resize_to_limit: [120, 120]),
+                        class: "shield-preview-img" %>
+        </div>
+      <% elsif @realm.shield_image_url.present? %>
+        <div class="file-drop-preview" data-file-drop-target="preview">
+          <%= image_tag @realm.shield_image_url, class: "shield-preview-img" %>
+        </div>
+      <% else %>
+        <div class="file-drop-preview" data-file-drop-target="preview" style="display:none;"></div>
+      <% end %>
+
+      <div class="file-drop-prompt" data-file-drop-target="prompt"
+           <% if @realm.shield_image.attached? || @realm.shield_image_url.present? %>style="display:none;"<% end %>>
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <p>Drop shield image here or <span class="file-drop-link">browse</span></p>
+        <span class="file-drop-hint">PNG, JPEG, SVG, or WebP — max 2 MB</span>
+      </div>
+
+      <%= f.file_field :shield_image,
+                       accept: "image/png,image/jpeg,image/svg+xml,image/webp",
+                       class: "file-drop-input",
+                       data: { file_drop_target: "input", action: "change->file-drop#preview" } %>
+    </div>
+
+    <% if @realm.shield_image.attached? || @realm.shield_image_url.present? %>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-top:0.5rem;"
+              data-action="file-drop#clear">
+        <i class="fa-solid fa-trash"></i> Remove
+      </button>
+    <% end %>
+  </div>
+
+  <div class="form-actions">
+    <%= link_to "Cancel", admin_provinces_path, class: "btn btn-outline" %>
+    <%= f.submit class: "btn btn-gold" %>
+  </div>
+<% end %>
+
+<% if @realm.persisted? %>
+  <% provinces_1444 = @realm.provinces_as_1444_owner.includes(:area).order(:name) %>
+  <% provinces_1618 = @realm.provinces_as_1618_owner.includes(:area).order(:name) %>
+
+  <div class="realm-provinces-grid">
+    <!-- 1444 Provinces -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          1444 Provinces
+          <span class="count-badge"><%= provinces_1444.size %></span>
+        </h3>
+      </div>
+      <% if provinces_1444.any? %>
+        <div class="table-wrapper">
+          <table class="table-compact">
+            <thead>
+            <tr>
+              <th>Province</th>
+              <th>Area</th>
+              <th class="text-center">Size</th>
+              <th class="text-center">Port</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% provinces_1444.each do |province| %>
+              <tr class="clickable-row"
+                  onclick="Turbo.visit('<%= edit_admin_province_path(province) %>')"
+                  style="cursor:pointer;">
+                <td><%= province.name %></td>
+                <td class="text-muted"><%= province.area.name %></td>
+                <td class="text-center">
+                  <span class="badge badge-<%= province.province_size %>">
+                    <%= province.province_size.humanize %>
+                  </span>
+                </td>
+                <td class="text-center">
+                  <% if province.has_port %>
+                    <i class="fa-solid fa-anchor" title="Port"></i>
+                  <% else %>
+                    <span class="text-muted">—</span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="empty-state empty-state-sm">
+          <p>No provinces in 1444</p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- 1618 Provinces -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          1618 Provinces
+          <span class="count-badge"><%= provinces_1618.size %></span>
+        </h3>
+      </div>
+      <% if provinces_1618.any? %>
+        <div class="table-wrapper">
+          <table class="table-compact">
+            <thead>
+            <tr>
+              <th>Province</th>
+              <th>Area</th>
+              <th class="text-center">Size</th>
+              <th class="text-center">Port</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% provinces_1618.each do |province| %>
+              <tr class="clickable-row"
+                  onclick="Turbo.visit('<%= edit_admin_province_path(province) %>')"
+                  style="cursor:pointer;">
+                <td><%= province.name %></td>
+                <td class="text-muted"><%= province.area.name %></td>
+                <td class="text-center">
+                  <span class="badge badge-<%= province.province_size %>">
+                    <%= province.province_size.humanize %>
+                  </span>
+                </td>
+                <td class="text-center">
+                  <% if province.has_port %>
+                    <i class="fa-solid fa-anchor" title="Port"></i>
+                  <% else %>
+                    <span class="text-muted">—</span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="empty-state empty-state-sm">
+          <p>No provinces in 1618</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

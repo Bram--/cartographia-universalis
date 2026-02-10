@@ -1,0 +1,19 @@
+<% content_for(:title) { "New Trade Node" } %>
+<% content_for(:breadcrumb) do %>
+  <a href="<%= admin_root_path %>">Dashboard</a> /
+  <a href="<%= admin_trade_nodes_path %>">Trade Nodes</a> /
+  <span>New</span>
+<% end %>
+
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="fa-solid fa-plus"></i>
+    New Trade Node
+  </h1>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <%= render "form" %>
+  </div>
+</div>

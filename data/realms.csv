@@ -1,0 +1,199 @@
+Map,Realm,Capital Area,1444,1618,Religion
+Western Europe,Teutonic Order,Prussia,4D,–,Catholic
+Western Europe,England,East Anglia,16D,15D,Catholic
+Western Europe,Denmark,Sjælland,7D+v,12D+v,Catholic
+Western Europe,Austria,Austria,9D,14D,Catholic
+Western Europe,Brandenburg,Brandenburg,3D,–,Catholic
+Western Europe,Portugal,Portugal,6D,15D+v,Catholic
+Western Europe,Castile,Castile,12D,–,Catholic
+Western Europe,France,Seine,16D,29D,Catholic
+Western Europe,Papal States,C. Italy,4D,4D,Catholic
+Western Europe,Sweden,Svealand,7D,10D,Protestant
+Western Europe,Venice,Venetia,7D+v,7D,Catholic
+Western Europe,Scotland,Scotland,4D,4D,Catholic
+Western Europe,Granada,Andalucia,2D,–,Muslim
+Western Europe,Tyrone,Ireland,1D,–,Catholic
+Western Europe,Desmond,Ireland,1D,–,Catholic
+Western Europe,Leinster,Ireland,1D,1D,Catholic
+Western Europe,Brittany,Brit. & Norm.,2D,–,Catholic
+Western Europe,Hungary,Hun. Plain,8D+v,–,Catholic
+Western Europe,Bosnia,Cro. & Bosn.,2D,–,Catholic
+Western Europe,Ragusa,Dalmatia,1D,1D,Catholic
+Western Europe,Ottomans*,(Mace. & Thr.),On East Eur.,50D+v,Muslim
+Western Europe,Naples,Naples,4D,–,Catholic
+Western Europe,Navarre,Aragon,1D,–,Catholic
+Western Europe,Aragon,Aragon,9D+v,–,Catholic
+Western Europe,Flanders,Flanders,2D,–,Catholic
+Western Europe,Norway,Østlandet,4D,–,Catholic
+Western Europe,Provence,Languedoc,3D,–,Catholic
+Western Europe,Burgundy,Burgundy,7D+v,–,Catholic
+Western Europe,Holstein,Jutland,2D,1D,Catholic
+Western Europe,Hamburg,Lower Saxony,1D,1D,Protestant
+Western Europe,Florence,C. Italy,3D,–,Catholic
+Western Europe,Tuscany*,C. Italy,–,4D,Catholic
+Western Europe,Cologne,Westphalia,1D,2D,Catholic
+Western Europe,Brunswick,Lower Saxony,2D,2D,Protestant
+Western Europe,Bremen,Lower Saxony,1D,1D,Protestant
+Western Europe,Brabant,Flanders,2D,–,Catholic
+Western Europe,Frankfurt,Westphalia,1D,1D,Protestant
+Western Europe,Bohemia,Bohemia,5D+v,6D,Protestant
+Western Europe,Augsburg,Bavaria & SW,1D,1D,Catholic
+Western Europe,Ferrara,C. Italy,1D,–,Catholic
+Western Europe,Salzburg,Bavaria & SW,1D,1D,Catholic
+Western Europe,Lorraine,Rhineland,2D,2D,Catholic
+Western Europe,Silesia,Wielkopolska,1D,–,Catholic
+Western Europe,Mantua,Lombardy,1D,1D,Catholic
+Western Europe,Switzerland,Switzerland,2D,3D,Protestant
+Western Europe,Siena,C. Italy,1D,–,Catholic
+Western Europe,The Palatinate,Rhineland,1D,1D,Protestant
+Western Europe,Savoie,Burgundy,4D,3D,Catholic
+Western Europe,Nürnberg,Saxony,1D,1D,Protestant
+Western Europe,Saxony,Saxony,3D,3D,Protestant
+Western Europe,Münster,Westphalia,1D,–,Catholic
+Western Europe,Bavaria,Bavaria & SW,3D,3D,Catholic
+Western Europe,Genoa,Lombardy,4D,3D,Catholic
+Western Europe,Milan,Lombardy,4D,–,Catholic
+Western Europe,Liège,Flanders,1D,1D,Catholic
+Western Europe,Cleves,Westphalia,1D,–,Catholic
+Western Europe,Poland,(Maz. & Malop.),10D+v,–,Catholic
+Western Europe,Mainz,Rhineland,1D,1D,Catholic
+Western Europe,Spain*,Castile,–,49D,Counter-Reformed
+Western Europe,Tunis,Tunisia,6D,4D,Muslim
+Western Europe,Tlemcen,Algiers,2D,–,Muslim
+Western Europe,Morocco,N. Morocco,6D,5D,Muslim
+Western Europe,Djerid,N. Sahara,1D,–,Muslim
+Western Europe,Croatia,Cro. & Bosn.,2D,–,Catholic
+Western Europe,Bran.-Prussia*,Brandenburg,–,7D,Protestant
+Western Europe,Polish-Lith. C.*,(Maz. & Malop.),–,22D+v,Catholic
+Western Europe,Netherlands*,Netherlands,–,9D,Protestant
+Western Europe,Gelre,Netherlands,1D,–,Catholic
+Western Europe,Friesland,Netherlands,1D,–,Catholic
+Western Europe,Holland,Netherlands,2D,–,Catholic
+Western Europe,Lübeck,Pomerania,1D,1D,Protestant
+Western Europe,Pomerania,Pomerania,2D,–,Catholic
+Western Europe,Mecklenburg,Pomerania,1D,1D,Protestant
+Western Europe,Magdeburg,Lower Saxony,1D,1D,Protestant
+Western Europe,Stettin*,Pomerania,–,2D,Protestant
+Western Europe,Wolgast*,Pomerania,–,1D,Protestant
+Western Europe,Parma*,Lombardy,–,1D,Catholic
+Western Europe,Ulm,Bavaria & SW,1D,1D,Protestant
+Western Europe,Trier,Westphalia,1D,1D,Catholic
+Western Europe,Tripoli*,Tripolitania,–,1D,Muslim
+Western Europe,Algiers*,Algiers,–,2D,Muslim
+Western Europe,Knights*,Malta,On East Eur.,1D,Catholic
+Eastern Europe,Teutonic Order,Prussia,4D,–,Catholic
+Eastern Europe,Poland,Maz. & Malop.,10D+v,–,Catholic
+Eastern Europe,Zaporozhie*,Crimea,–,2D,Orthodox
+Eastern Europe,Polish-Lith. C.*,Maz. & Malop.,–,22D+v,Catholic
+Eastern Europe,Kurland*,Estonia & Liv.,–,1D,Protestant
+Eastern Europe,Livonian Order,Estonia & Liv.,3D,–,Catholic
+Eastern Europe,Riga,Estonia & Liv.,1D,–,Catholic
+Eastern Europe,Mazovia,Maz. & Malop.,1D,–,Catholic
+Eastern Europe,Beloozero,Vologda,1D,–,Orthodox
+Eastern Europe,Aq Qoyunlu,Kurdistan,3D,–,Muslim
+Eastern Europe,Bitlis,Kurdistan,1D,–,Muslim
+Eastern Europe,Tver,Moscow & R.,1D,–,Orthodox
+Eastern Europe,Yaroslavl,C. Russia,1D,–,Orthodox
+Eastern Europe,Ryazan,Moscow & R.,1D,–,Orthodox
+Eastern Europe,Trebizond,Rum,1D,–,Orthodox
+Eastern Europe,Lithuania,Lithuania,12D,–,Catholic
+Eastern Europe,Ramazan,Karaman,1D,–,Muslim
+Eastern Europe,Karaman,Karaman,2D,–,Muslim
+Eastern Europe,Crimea,Crimea,4D,2D,Muslim
+Eastern Europe,Kazan,Kazan,3D,–,Muslim
+Eastern Europe,Pskov,Novgorod,1D,–,Orthodox
+Eastern Europe,Cyprus,Cyprus,1D,–,Catholic
+Eastern Europe,Gazikumukh*,Caucasus,–,1D,Muslim
+Eastern Europe,Persia*,(Isfahan),–,10D,Muslim
+Eastern Europe,Transylvania*,Transylvania,–,2D,Protestant
+Eastern Europe,Perm,Perm,1D,–,Orthodox
+Eastern Europe,Knights,Aegean Arch.,1D,On West Eur.,Catholic
+Eastern Europe,Athens,Greece,1D,–,Catholic
+Eastern Europe,Georgia,Transcaucasia,1D,1D,Orthodox
+Eastern Europe,Naxos,Aegean Arch.,1D,–,Catholic
+Eastern Europe,Novgorod,Novgorod,7D,–,Orthodox
+Eastern Europe,Circassia,Circassia,1D,1D,Muslim
+Eastern Europe,Russia*,Moscow & R.,–,29D+v,Orthodox
+Eastern Europe,Odoyev,Moscow & R.,1D,–,Orthodox
+Eastern Europe,Imereti,Circassia,2D,2D,Orthodox
+Eastern Europe,Serbia,Serbia & Alb.,2D,–,Orthodox
+Eastern Europe,Moldavia,Moldavia,2D,1D,Orthodox
+Eastern Europe,Candar,N. Anatolia,1D,–,Muslim
+Eastern Europe,Wallachia,Wallachia,2D,2D,Orthodox
+Eastern Europe,Qara Qoyunlu,Transcaucasia,7D+v,–,Muslim
+Eastern Europe,Great Horde,Saratov,7D,–,Muslim
+Eastern Europe,Albania,Serbia & Alb.,1D,–,Catholic
+Eastern Europe,Byzantium,Mace. & Thr.,3D+v,–,Orthodox
+Eastern Europe,Ottomans,Mace. & Thr.,15D,50D+v,Muslim
+Eastern Europe,Mamluks,Egypt,16D,–,Muslim
+Eastern Europe,Muscovy,Moscow & R.,10D+v,–,Orthodox
+Eastern Europe,Shirvan,Caucasus,1D,–,Muslim
+Eastern Europe,Genoa,(Lombardy),4D,On West Eur.,Catholic
+Eastern Europe,Hungary,Hun. Plain,8D+v,–,Catholic
+Eastern Europe,Nogai*,Astrakhan,On Distant C.,1D,Muslim
+Eastern Europe,Sweden,(Svealand),7D,10D,Protestant
+Eastern Europe,Austria*,(Austria),On West Eur.,14D,Catholic
+Eastern Europe,Bran.-Prussia*,(Brandenburg),–,6D,Protestant
+Distant Continents - Americas,Aztecs,Mexico,2D,–,Other
+Distant Continents - Americas,C. America,C. America,2D,–,Other
+Distant Continents - Americas,Incas,Cuzco,5D,–,Other
+Distant Continents - Africa,Mutapa,Mutapa,1D,1D,Other
+Distant Continents - Africa,Timbuktu,Timbuktu,1D,1D,Muslim
+Distant Continents - Africa,Songhai,Songhai,2D,–,Muslim
+Distant Continents - Africa,Mali,Mali,2D,–,Muslim
+Distant Continents - Africa,Fulo*,Mali,–,2D,Muslim
+Distant Continents - Africa,Jenne*,Songhai,–,1D,Muslim
+Distant Continents - Africa,Madagascar,Madagascar,1D,1D,Other
+Distant Continents - Africa,Kongo,Kongo,2D,2D,Other
+Distant Continents - Africa,Kilwa,Kilwa,1D,1D,Muslim
+Distant Continents - Africa,Katsina,Katsina,1D,–,Muslim
+Distant Continents - Africa,Kanem Bornu*,Katsina,–,2D,Muslim
+Distant Continents - Africa,Ajuuraan,Ajuuraan,1D,1D,Muslim
+Distant Continents - Africa,Benin,Benin,1D,1D,Other
+Distant Continents - Africa,Adal,Adal,1D,–,Muslim
+Distant Continents - Africa,Ethiopia,Ethiopia,2D,2D,Orthodox
+Distant Continents - Africa,C. Africa,C. Africa,2D,2D,Other
+Distant Continents - Africa,Warsangali*,Adal,–,1D,Muslim
+Distant Continents - India & Arabia,Bijapur,Goa/Deccan,1D,2D,Muslim
+Distant Continents - India & Arabia,Hejaz,Hejaz,1D,1D,Muslim
+Distant Continents - India & Arabia,Fars,Fars,1D,–,Muslim
+Distant Continents - India & Arabia,Baluchistan,Baluchistan,1D,1D,Muslim
+Distant Continents - India & Arabia,Bengal,Bengal,2D,–,Muslim
+Distant Continents - India & Arabia,Vijayanagar,Deccan,3D,1D,Other
+Distant Continents - India & Arabia,Gujarat,Gujarat,2D,–,Muslim
+Distant Continents - India & Arabia,Delhi,Delhi,4D,–,Muslim
+Distant Continents - India & Arabia,Timurids,Herat,3D+v,–,Muslim
+Distant Continents - India & Arabia,Transoxiana,Samarkand,3D,–,Muslim
+Distant Continents - India & Arabia,Hormuz,Hormuz,1D,–,Muslim
+Distant Continents - India & Arabia,Ajam,Isfahan,2D,–,Muslim
+Distant Continents - India & Arabia,Mushasha,Basra,1D,–,Muslim
+Distant Continents - India & Arabia,Basra*,Basra,–,1D,Muslim
+Distant Continents - India & Arabia,Mughals*,Delhi,–,8D,Muslim
+Distant Continents - India & Arabia,Najd,Najd,1D,1D,Muslim
+Distant Continents - India & Arabia,Yemen,Yemen,1D,–,Muslim
+Distant Continents - India & Arabia,Persia*,Isfahan,–,10D,Muslim
+Distant Continents - Far East,Majapahit,Java,1D,–,Other
+Distant Continents - Far East,Brunei,Brunei,1D,1D,Muslim
+Distant Continents - Far East,Malacca,Malacca,1D,–,Muslim
+Distant Continents - Far East,Ayutthaya,Siam,2D,5D,Other
+Distant Continents - Far East,Taungu*,Burma,–,2D,Other
+Distant Continents - Far East,Ava,Burma,1D,–,Other
+Distant Continents - Far East,Aceh*,Aceh,–,1D,Muslim
+Distant Continents - Far East,Pasai,Aceh,1D,–,Muslim
+Distant Continents - Far East,Banten*,S. Sumatra,–,1D,Muslim
+Distant Continents - Far East,Demak*,Java,–,1D,Muslim
+Distant Continents - Far East,Korea,Korea,1D,1D,Other
+Distant Continents - Far East,Ming,Beijing,10D,10D,Other
+Distant Continents - Far East,Japan,Honshu,3D,3D,Other
+Distant Continents - Northern/Central Asia,Kazakhs*,Kazakhstan,–,3D,Muslim
+Distant Continents - Northern/Central Asia,Yarkand*,Yarkand,–,2D,Muslim
+Distant Continents - Northern/Central Asia,Khiva*,Khiva,–,1D,Muslim
+Distant Continents - Northern/Central Asia,Bukhara*,Samarkand,–,2D,Muslim
+Distant Continents - Northern/Central Asia,Mongolia,Mongolia,2D,3D,Other
+Distant Continents - Northern/Central Asia,Nogai,Nogai,2D,On East Eur.,Muslim
+Distant Continents - Northern/Central Asia,Oirat,Oirat,2D+v,–,Other
+Distant Continents - Northern/Central Asia,Chagatai,Chagatai,2D,–,Muslim
+Distant Continents - Northern/Central Asia,Manchu,Manchu,2D,2D,Other
+Distant Continents - Northern/Central Asia,Uzbek,Tuymen,4D,–,Muslim
+Distant Continents - Northern/Central Asia,Russia*,(Moscow & R.),–,29D+v,Orthodox
+Distant Continents - Northern/Central Asia,Kazan,(Kazan),3D,–,Muslim

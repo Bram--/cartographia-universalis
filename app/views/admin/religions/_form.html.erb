@@ -1,0 +1,137 @@
+<%# app/views/admin/religions/_form.html.erb %>
+<%= form_with model: [:admin, @religion], class: "religion-form" do |f| %>
+  <% if @religion.errors.any? %>
+    <div class="alert alert-error">
+      <strong><%= pluralize(@religion.errors.count, "error") %> prevented saving:</strong>
+      <ul>
+        <% @religion.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%
+    existing_groups = Religion.distinct.where.not(group: [nil, ""]).order(:group).pluck(:group)
+  %>
+
+  <div class="compact-form-grid">
+    <div class="form-group">
+      <%= f.label :name, class: "form-label" %>
+      <%= f.text_field :name, class: "form-input form-input-sm", required: true, autofocus: true %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :group, class: "form-label" %>
+      <%= f.text_field :group, class: "form-input form-input-sm",
+                       list: "religion-groups", placeholder: "e.g. Christian" %>
+      <datalist id="religion-groups">
+        <% existing_groups.each do |g| %>
+          <option value="<%= g %>">
+        <% end %>
+      </datalist>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :color, class: "form-label" %>
+      <div class="color-input-wrapper">
+        <%= f.color_field :color, class: "form-color-input", value: @religion.color || "#808080" %>
+        <%= f.text_field :color, class: "form-input form-input-sm form-color-text",
+                         placeholder: "#hex", maxlength: 7 %>
+      </div>
+    </div>
+
+    <div class="form-group form-group-actions">
+      <%= f.submit "Save", class: "btn btn-gold btn-sm" %>
+      <%= link_to "✕", admin_religions_path, class: "btn btn-outline btn-sm" %>
+    </div>
+  </div>
+<% end %>
+
+<%# ── Areas Tables (read-only) ────────────────────────────────────── %>
+<% if @religion.persisted? %>
+  <% areas_1444 = @religion.areas_as_1444_religion.includes(:trade_node).order(:name) %>
+  <% areas_1618 = @religion.areas_as_1618_religion.includes(:trade_node).order(:name) %>
+
+  <div class="realm-provinces-grid" style="margin-top:1.5rem;">
+    <!-- 1444 Areas -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          1444 Areas
+          <span class="count-badge"><%= areas_1444.size %></span>
+        </h3>
+      </div>
+      <% if areas_1444.any? %>
+        <div class="table-wrapper">
+          <table class="table-compact">
+            <thead>
+            <tr>
+              <th>Area</th>
+              <th>Trade Node</th>
+              <th class="text-center">Provinces</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% areas_1444.each do |area| %>
+              <tr class="clickable-row"
+                  onclick="Turbo.visit('<%= edit_admin_area_path(area) %>')"
+                  style="cursor:pointer;">
+                <td><%= area.name %></td>
+                <td class="text-muted"><%= area.trade_node&.name || "—" %></td>
+                <td class="text-center">
+                  <span class="count-badge"><%= area.provinces.size %></span>
+                </td>
+              </tr>
+            <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="empty-state empty-state-sm">
+          <p>No areas in 1444</p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- 1618 Areas -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          1618 Areas
+          <span class="count-badge"><%= areas_1618.size %></span>
+        </h3>
+      </div>
+      <% if areas_1618.any? %>
+        <div class="table-wrapper">
+          <table class="table-compact">
+            <thead>
+            <tr>
+              <th>Area</th>
+              <th>Trade Node</th>
+              <th class="text-center">Provinces</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% areas_1618.each do |area| %>
+              <tr class="clickable-row"
+                  onclick="Turbo.visit('<%= edit_admin_area_path(area) %>')"
+                  style="cursor:pointer;">
+                <td><%= area.name %></td>
+                <td class="text-muted"><%= area.trade_node&.name || "—" %></td>
+                <td class="text-center">
+                  <span class="count-badge"><%= area.provinces.size %></span>
+                </td>
+              </tr>
+            <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="empty-state empty-state-sm">
+          <p>No areas in 1618</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

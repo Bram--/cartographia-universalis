@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  realm: one
+  area: one
+  name: MyString
+  base_tax: 1
+  base_production: 1
+  base_manpower: 1
+
+two:
+  realm: two
+  area: two
+  name: MyString
+  base_tax: 1
+  base_production: 1
+  base_manpower: 1

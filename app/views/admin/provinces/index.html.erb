@@ -1,0 +1,75 @@
+<%# app/views/admin/provinces/index.html.erb %>
+<% content_for(:title) { "Provinces" } %>
+<% content_for(:breadcrumb) do %>
+  <a href="<%= admin_root_path %>">Dashboard</a> / <span>Provinces</span>
+<% end %>
+
+<div class="page-header">
+  <h1 class="page-title">
+    <span class="font-europa">t</span>
+    Provinces
+    <span class="count-badge"><%= @provinces.total_count %></span>
+  </h1>
+  <%= link_to new_admin_province_path, class: "btn btn-gold" do %>
+    <i class="fa-solid fa-plus"></i>
+    Add Province
+  <% end %>
+</div>
+
+<!-- Filters -->
+<div class="card filters-card">
+  <div class="card-body">
+    <%= form_with url: admin_provinces_path, method: :get, class: "filters-form", data: { turbo_frame: "_top" } do |f| %>
+      <div class="filter-group">
+        <label class="form-label">Search</label>
+        <%= f.search_field :search, value: params[:search], class: "form-input", placeholder: "Province name..." %>
+      </div>
+
+      <div class="filter-group">
+        <label class="form-label">Area</label>
+        <%= f.select :area_id, options_from_collection_for_select(@areas, :id, :name, params[:area_id]), { include_blank: "All Areas" }, class: "form-input" %>
+      </div>
+
+      <div class="filter-actions">
+        <%= f.submit "Filter", class: "btn btn-primary" %>
+        <%= link_to "Clear", admin_provinces_path, class: "btn btn-outline" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+      <tr>
+        <th>Province</th>
+        <th>Area</th>
+        <th class="text-center">Size</th>
+        <th class="text-center">1444 Owner</th>
+        <th class="text-center">1618 Owner</th>
+        <th class="text-center">Coords</th>
+        <th class="text-right">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <%= render @provinces %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if @provinces.empty? %>
+    <div class="empty-state">
+      <i class="fa-solid fa-map"></i>
+      <p>No provinces found</p>
+    </div>
+  <% end %>
+</div>
+
+<!-- Pagination -->
+<% if @provinces.total_pages > 1 %>
+  <div class="pagination-wrapper">
+    <%= paginate @provinces %>
+  </div>
+<% end %>
