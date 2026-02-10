@@ -51,6 +51,6 @@ class Admin::RealmsController < Admin::BaseController
   end
 
   def realm_params
-    params.expect(realm: [:name, :color, :shield_image])
+    params.expect(realm: [:name, :color, :capital_area_id, :shield_image, :shield_image_url])
   end
 end

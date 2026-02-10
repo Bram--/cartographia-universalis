@@ -3,24 +3,23 @@ class Admin::AreasController < Admin::BaseController
   before_action :set_area, only: [:show, :edit, :update, :destroy]
 
   def index
-    @areas = Area.includes(:religion_1444, :religion_1618, :trade_node)
+    @areas = Area.includes(:religion_1444, :religion_1618, :provinces)
              .order(:name)
 
     if params[:search].present?
       @areas = @areas.where("areas.name LIKE ?", "%#{params[:search]}%")
     end
 
-    if params[:religion_id].present?
-      @areas = @areas.where(religion_id: params[:religion_id])
+    if params[:religion_1444_id].present?
+      @areas = @areas.where(religion_1444_id: params[:religion_1444_id])
     end
 
-    if params[:trade_node_id].present?
-      @areas = @areas.where(trade_node_id: params[:trade_node_id])
+    if params[:religion_1618_id].present?
+      @areas = @areas.where(religion_1618_id: params[:religion_1618_id])
     end
 
     @areas = @areas.page(params[:page]).per(25)
     @religions = Religion.order(:name)
-    @trade_nodes = TradeNode.order(:name)
   end
 
   def show
@@ -69,7 +68,7 @@ class Admin::AreasController < Admin::BaseController
 
   def area_params
     params.require(:area).permit(
-      :name, :religion_1444_id, :religion_1618_id, :polygon_coordinates
+      :name, :religion_1444_id, :religion_1618_id, :polygon_coordinates, :is_electoral_area
     )
   end
 

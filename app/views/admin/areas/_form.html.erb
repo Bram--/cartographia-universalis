@@ -27,9 +27,15 @@
       <%= f.collection_select :religion_1618_id, Religion.order(:name), :id, :name,
                               { include_blank: "Select Religion" }, class: "form-input" %>
     </div>
+
+    <div class="form-group" style="display: flex; align-items: flex-end; padding-bottom: 5px;">
+      <label class="toggle-label">
+        <%= f.check_box :is_electoral_area, class: "toggle-input" %>
+        <span class="toggle-text">Electoral Area (HRE)</span>
+      </label>
+    </div>
   </div>
 
-  <%# ── Polygon Map Picker ─────────────────────────────────────────── %>
   <%# ── Polygon Map Picker ─────────────────────────────────────────── %>
   <%
     map_layers = [
@@ -121,4 +127,44 @@
     <%= link_to "Cancel", admin_areas_path, class: "btn btn-outline" %>
     <%= f.submit class: "btn btn-gold" %>
   </div>
+
+
+  <% if @area.persisted? %>
+    <div class="area-provinces-section" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #333;">
+      <h3 class="card-title" style="margin-bottom: 1rem;">
+        Provinces
+        <span class="count-badge"><%= @area.provinces.count %></span>
+      </h3>
+
+      <div class="provinces-horizontal-list" style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+        <% @area.provinces.order(:name).each do |province| %>
+          <%= link_to edit_admin_province_path(province),
+                      class: "province-chip",
+                      style: "display: flex; align-items: center; gap: 0.5rem; background: #1a1a1a; border: 1px solid #333; padding: 0.4rem 0.75rem; border-radius: 6px; text-decoration: none; color: inherit; transition: all 0.2s;" do %>
+
+            <span class="province-name" style="font-weight: 500;"><%= province.name %></span>
+
+            <div class="province-icons" style="display: flex; gap: 0.35rem; font-size: 0.75rem; color: #888;">
+              <% if province.has_port %>
+                <i class="fa-solid fa-anchor" title="Port"></i>
+              <% end %>
+              <% if province.is_gold_province %>
+                <i class="fa-solid fa-coins" style="color: #ffd700;" title="Gold Province"></i>
+              <% end %>
+              <% if province.is_island_province %>
+                <i class="fa-solid fa-island-tropical" style="color: #60a5fa;" title="Island"></i>
+              <% end %>
+            </div>
+          <% end %>
+        <% end %>
+
+        <%= link_to new_admin_province_path(),
+                    class: "province-chip-add",
+                    style: "display: flex; align-items: center; gap: 0.5rem; background: transparent; border: 1px dashed #444; padding: 0.4rem 0.75rem; border-radius: 6px; text-decoration: none; color: #888; transition: all 0.2s;" do %>
+          <i class="fa-solid fa-plus"></i>
+          <span>Add Province</span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
 <% end %>

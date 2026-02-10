@@ -69,7 +69,8 @@ class Admin::ProvincesController < Admin::BaseController
     params.expect(province: [
       :name, :area_id, :realm_id, :province_size, :has_port,
       :verified_x, :verified_y,
-      :owner_realm_1444_id, :owner_realm_1618_id
+      :owner_realm_1444_id, :owner_realm_1618_id,
+      :is_island_province, :is_gold_province
     ])
   end
 end

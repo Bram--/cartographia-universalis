@@ -2,11 +2,10 @@ class Area < ApplicationRecord
   # polygon_coordinates stores array of [x, y] pairs
   # Coordinates are normalized to 0-1000 range and should be scaled to actual map dimensions
   # e.g. [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]]
-  #
   belongs_to :religion_1444, class_name: "Religion", optional: true
   belongs_to :religion_1618, class_name: "Religion", optional: true
   belongs_to :trade_node, optional: true
-  has_many :provinces, dependent: :destroy
+  has_many :provinces, dependent: :nullify
 
   validates :name, presence: true, uniqueness: true
 

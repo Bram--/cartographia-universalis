@@ -21,18 +21,21 @@
   <div class="card-body">
     <%= form_with url: admin_areas_path, method: :get, class: "filters-form", data: { turbo_frame: "_top" } do |f| %>
       <div class="filter-group">
-        <label class="form-label">Search</label>
-        <%= f.search_field :search, value: params[:search], class: "form-input", placeholder: "Area name..." %>
+        <%= f.search_field :search, value: params[:search], class: "form-input", placeholder: "Search area name..." %>
       </div>
 
       <div class="filter-group">
-        <label class="form-label">Religion</label>
-        <%= f.select :religion_id, options_from_collection_for_select(@religions, :id, :name, params[:religion_id]), { include_blank: "All Religions" }, class: "form-input" %>
+        <%= f.select :religion_1444_id,
+                     options_from_collection_for_select(@religions, :id, :name, params[:religion_1444_id]),
+                     { include_blank: "Any religion in 1444" },
+                     class: "form-input" %>
       </div>
 
       <div class="filter-group">
-        <label class="form-label">Trade Node</label>
-        <%= f.select :trade_node_id, options_from_collection_for_select(@trade_nodes, :id, :name, params[:trade_node_id]), { include_blank: "All Trade Nodes" }, class: "form-input" %>
+        <%= f.select :religion_1618_id,
+                     options_from_collection_for_select(@religions, :id, :name, params[:religion_1618_id]),
+                     { include_blank: "Any religion in 1618" },
+                     class: "form-input" %>
       </div>
 
       <div class="filter-actions">
@@ -50,8 +53,8 @@
       <thead>
       <tr>
         <th>Area</th>
-        <th>Religion</th>
-        <th>Trade Node</th>
+        <th>1444 Religion</th>
+        <th>1618 Religion</th>
         <th class="text-center">Provinces</th>
         <th class="text-center">Coords</th>
         <th class="text-right">Actions</th>

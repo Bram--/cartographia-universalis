@@ -30,5 +30,7 @@
 
 /public/assets
 
+/data/images
+
 # Ignore master key for decrypting credentials and more.
 /config/master.key

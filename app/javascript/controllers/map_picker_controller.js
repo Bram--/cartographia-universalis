@@ -416,7 +416,7 @@ export default class extends Controller {
             L.polygon(latLngs, {
                 color: "#333",
                 fillColor: "#666",
-                fillOpacity: 0.4,
+                fillOpacity: 0.8,
                 weight: 1,
                 interactive: true
             }).bindTooltip(area.name).addTo(this._overlayLayers)

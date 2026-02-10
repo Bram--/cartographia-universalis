@@ -1,3 +1,4 @@
+<%# app/views/admin/realms/_form.html.erb %>
 <%= form_with model: [:admin, @realm], class: "realm-form", html: { multipart: true } do |f| %>
   <% if @realm.errors.any? %>
     <div class="alert alert-error">
@@ -14,6 +15,14 @@
     <div class="form-group">
       <%= f.label :name, class: "form-label" %>
       <%= f.text_field :name, class: "form-input form-input-sm", required: true, autofocus: true %>
+    </div>
+
+    <%# --- Added Capital Area Select --- %>
+    <div class="form-group">
+      <%= f.label :capital_area_id, "Capital Area", class: "form-label" %>
+      <%= f.collection_select :capital_area_id, Area.order(:name), :id, :name,
+                              { include_blank: "No Capital Area" },
+                              { class: "form-input form-input-sm" } %>
     </div>
   </div>
 
@@ -63,114 +72,7 @@
   </div>
 
   <div class="form-actions">
-    <%= link_to "Cancel", admin_provinces_path, class: "btn btn-outline" %>
-    <%= f.submit class: "btn btn-gold" %>
-  </div>
-<% end %>
-
-<% if @realm.persisted? %>
-  <% provinces_1444 = @realm.provinces_as_1444_owner.includes(:area).order(:name) %>
-  <% provinces_1618 = @realm.provinces_as_1618_owner.includes(:area).order(:name) %>
-
-  <div class="realm-provinces-grid">
-    <!-- 1444 Provinces -->
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">
-          1444 Provinces
-          <span class="count-badge"><%= provinces_1444.size %></span>
-        </h3>
-      </div>
-      <% if provinces_1444.any? %>
-        <div class="table-wrapper">
-          <table class="table-compact">
-            <thead>
-            <tr>
-              <th>Province</th>
-              <th>Area</th>
-              <th class="text-center">Size</th>
-              <th class="text-center">Port</th>
-            </tr>
-            </thead>
-            <tbody>
-            <% provinces_1444.each do |province| %>
-              <tr class="clickable-row"
-                  onclick="Turbo.visit('<%= edit_admin_province_path(province) %>')"
-                  style="cursor:pointer;">
-                <td><%= province.name %></td>
-                <td class="text-muted"><%= province.area.name %></td>
-                <td class="text-center">
-                  <span class="badge badge-<%= province.province_size %>">
-                    <%= province.province_size.humanize %>
-                  </span>
-                </td>
-                <td class="text-center">
-                  <% if province.has_port %>
-                    <i class="fa-solid fa-anchor" title="Port"></i>
-                  <% else %>
-                    <span class="text-muted">—</span>
-                  <% end %>
-                </td>
-              </tr>
-            <% end %>
-            </tbody>
-          </table>
-        </div>
-      <% else %>
-        <div class="empty-state empty-state-sm">
-          <p>No provinces in 1444</p>
-        </div>
-      <% end %>
-    </div>
-
-    <!-- 1618 Provinces -->
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">
-          1618 Provinces
-          <span class="count-badge"><%= provinces_1618.size %></span>
-        </h3>
-      </div>
-      <% if provinces_1618.any? %>
-        <div class="table-wrapper">
-          <table class="table-compact">
-            <thead>
-            <tr>
-              <th>Province</th>
-              <th>Area</th>
-              <th class="text-center">Size</th>
-              <th class="text-center">Port</th>
-            </tr>
-            </thead>
-            <tbody>
-            <% provinces_1618.each do |province| %>
-              <tr class="clickable-row"
-                  onclick="Turbo.visit('<%= edit_admin_province_path(province) %>')"
-                  style="cursor:pointer;">
-                <td><%= province.name %></td>
-                <td class="text-muted"><%= province.area.name %></td>
-                <td class="text-center">
-                  <span class="badge badge-<%= province.province_size %>">
-                    <%= province.province_size.humanize %>
-                  </span>
-                </td>
-                <td class="text-center">
-                  <% if province.has_port %>
-                    <i class="fa-solid fa-anchor" title="Port"></i>
-                  <% else %>
-                    <span class="text-muted">—</span>
-                  <% end %>
-                </td>
-              </tr>
-            <% end %>
-            </tbody>
-          </table>
-        </div>
-      <% else %>
-        <div class="empty-state empty-state-sm">
-          <p>No provinces in 1618</p>
-        </div>
-      <% end %>
-    </div>
+    <%= link_to "Cancel", admin_realms_path, class: "btn btn-outline" %>
+    <%= f.submit "Save Realm", class: "btn btn-gold" %>
   </div>
 <% end %>

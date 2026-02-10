@@ -1,3 +1,4 @@
+<%# app/views/admin/areas/_area.html.erb %>
 <tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_area_path(area) %>')" style="cursor: pointer;">
   <td>
     <div class="area-name">
@@ -11,10 +12,17 @@
     <span class="text-muted"><%= area.religion_1618&.name || "—" %></span>
   </td>
   <td class="text-center">
-    <span class="count-badge"><%= area.provinces.size %></span>
+    <% actual = area.provinces.size %>
+    <% estimated = area.estimated_provinces %>
+    <% if estimated && estimated > 0 %>
+      <span class="count-badge count-fraction <%= 'count-complete' if actual >= estimated %>">
+        <%= actual %>/<%= estimated %>
+      </span>
+    <% else %>
+      <span class="count-badge"><%= actual %></span>
+    <% end %>
   </td>
   <td class="text-center">
-    <%# --- Updated Coords Column --- %>
     <%= area_polygon_badge(area) %>
   </td>
   <td class="text-right">

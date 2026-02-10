@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 namespace :provinces do
   desc "Use Gemini to detect AI x/y coordinates for top-t provinces missing them"
-  task :detect_ai_coords, [:top, :era, :model] => :environment do |_task, args|
-    top = (args[:top] || 10).to_i
-    era = args[:era] || "1444"
-    model = (args[:model] || "gemini-3-flash-preview")
+  desc "Usage: rake provinces:detect_ai_coords TOP=10 YEAR=1444 MODEL=gemini-2.0-flash"
+  task detect_ai_coords: :environment do
+    top   = ENV.fetch("TOP", "10").to_i
+    era   = ENV.fetch("YEAR", "1444")
+    model = ENV.fetch("MODEL", "gemini-3-flash-preview")
 
     RubyLLM.configure do |config|
       config.gemini_api_key = ENV.fetch("GEMINI_API_KEY")
@@ -32,6 +33,7 @@ namespace :provinces do
     end
 
     puts "Found #{provinces.count} province(s) to process..."
+    puts "Model: #{model}"
     puts "Loading image..."
 
     image_base = Magick::Image.read(image_url).first
@@ -87,24 +89,6 @@ namespace :provinces do
 
       puts "Bounding box for '#{province.name}': (#{x_min}, #{y_min}) to (#{x_max}, #{y_max})"
       puts "Centre point: (#{ai_x}, #{ai_y})"
-
-      # Draw bounding box on a copy of the image
-      image = image_base.copy
-      draw = Magick::Draw.new
-      draw.stroke("yellow")
-      draw.stroke_width(3)
-      draw.fill("none")
-      draw.rectangle(x_min, y_min, x_max, y_max)
-      draw.draw(image)
-
-      output_dir = Rails.root.join("tmp", "provinces")
-      FileUtils.mkdir_p(output_dir)
-      output_path = output_dir.join("#{province.name.parameterize}_bbox.jpg")
-      image.write(output_path.to_s)
-
-      puts "Saved marked image to: #{output_path}"
-
-      # Update the province record
       province.update!(ai_x: ai_x, ai_y: ai_y)
       puts "Updated Province##{province.id} (#{province.name}) with ai_x: #{ai_x}, ai_y: #{ai_y}"
 

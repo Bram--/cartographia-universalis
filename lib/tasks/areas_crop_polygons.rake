@@ -1,5 +1,3 @@
-# lib/tasks/crop_areas.rake
-
 namespace :areas do
   desc "Crop polygon regions from source maps for all Areas and save as individual images"
   desc "Usage: rake areas:crop_polygons YEAR=1444 or YEAR=1618"
@@ -74,6 +72,7 @@ namespace :areas do
     puts "-" * 60
     puts "Done! #{success_count} cropped, #{error_count} errors/skipped."
   end
+
 end
 
 def crop_polygon_from_image!(source_path:, dest_path:, polygon:, img_width:, img_height:)

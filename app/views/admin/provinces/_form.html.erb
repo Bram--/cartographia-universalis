@@ -1,3 +1,4 @@
+<%# app/views/admin/provinces/_form.html.erb %>
 <%= form_with model: [:admin, @province], class: "province-form" do |f| %>
   <% if @province.errors.any? %>
     <div class="alert alert-error">
@@ -46,6 +47,22 @@
         <span class="toggle-text">Has a port</span>
       </label>
     </div>
+
+    <%# --- Added Gold Toggle --- %>
+    <div class="form-group">
+      <label class="toggle-label" title="Gold producing province">
+        <%= f.check_box :is_gold_province, class: "toggle-input" %>
+        <span class="toggle-text">Gold province</span>
+      </label>
+    </div>
+
+    <%# --- Added Island Toggle --- %>
+    <div class="form-group">
+      <label class="toggle-label" title="Island or archipelago">
+        <%= f.check_box :is_island_province, class: "toggle-input" %>
+        <span class="toggle-text">Island</span>
+      </label>
+    </div>
   </div>
 
   <%# ── Map Picker ──────────────────────────────────────────────────── %>
@@ -56,16 +73,16 @@
     ]
 
     map_picker_data = {
-      controller:                    "map-picker",
-      map_picker_image_width_value:  7731,
+      controller: "map-picker",
+      map_picker_image_width_value: 7731,
       map_picker_image_height_value: 4611,
-      map_picker_mode_value:         "point",
-      map_picker_maps_value:         map_layers.to_json,
-      map_picker_active_map_value:   0,
+      map_picker_mode_value: "point",
+      map_picker_maps_value: map_layers.to_json,
+      map_picker_active_map_value: 0,
     }
 
-    map_picker_data[:map_picker_ai_x_value]       = @province.ai_x       if @province.ai_x
-    map_picker_data[:map_picker_ai_y_value]       = @province.ai_y       if @province.ai_y
+    map_picker_data[:map_picker_ai_x_value] = @province.ai_x if @province.ai_x
+    map_picker_data[:map_picker_ai_y_value] = @province.ai_y if @province.ai_y
     map_picker_data[:map_picker_verified_x_value] = @province.verified_x if @province.verified_x
     map_picker_data[:map_picker_verified_y_value] = @province.verified_y if @province.verified_y
   %>
@@ -97,9 +114,11 @@
     <p class="form-hint" style="margin-top:0.5rem; font-size:0.85rem; color:#999;">
       Click the map to set the verified location.
       <% if @province.verified_x.present? %>
-        Current: <span data-map-picker-target="coordDisplay">(<%= @province.verified_x %>, <%= @province.verified_y %>)</span>
+        Current:
+        <span data-map-picker-target="coordDisplay">(<%= @province.verified_x %>
+          , <%= @province.verified_y %>)</span>
       <% elsif @province.ai_x.present? %>
-        AI estimate: (<%= @province.ai_x %>, <%= @province.ai_y %>) — click to verify.
+        AI estimate
         <span data-map-picker-target="coordDisplay"></span>
       <% else %>
         No coordinates set yet.

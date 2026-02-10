@@ -8,7 +8,9 @@
   <h1 class="page-title">
     <span class="font-europa">t</span>
     Provinces
-    <span class="count-badge"><%= @provinces.total_count %></span>
+    <span class="count-badge">
+      <%= Province.count %> / <%= Area.sum(:estimated_provinces) %>
+    </span>
   </h1>
   <%= link_to new_admin_province_path, class: "btn btn-gold" do %>
     <i class="fa-solid fa-plus"></i>

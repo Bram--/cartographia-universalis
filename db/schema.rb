@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_09_184648) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_10_132956) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -55,6 +55,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_09_184648) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "estimated_provinces", default: 0, null: false
+    t.boolean "is_electoral_area", default: false
     t.index ["name"], name: "index_areas_on_name", unique: true
     t.index ["religion_1444_id"], name: "index_areas_on_religion_1444_id"
     t.index ["religion_1618_id"], name: "index_areas_on_religion_1618_id"
@@ -74,6 +75,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_09_184648) do
     t.integer "verified_x"
     t.integer "verified_y"
     t.datetime "verified_at"
+    t.boolean "is_gold_province", default: false
+    t.boolean "is_island_province", default: false
     t.index ["area_id"], name: "index_provinces_on_area_id"
     t.index ["name"], name: "index_provinces_on_name", unique: true
     t.index ["owner_realm_1444_id"], name: "index_provinces_on_owner_realm_1444_id"

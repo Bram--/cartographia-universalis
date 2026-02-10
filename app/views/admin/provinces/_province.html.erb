@@ -5,6 +5,12 @@
       <% if province.has_port %>
         <%= image_tag "port.png", class: "port-icon", title: "Has port", alt: "Port" %>
       <% end %>
+      <% if province.is_gold_province? %>
+        <i class="fa-solid fa-coins" style="color: #ffd700;" title="Gold Province"></i>
+      <% end %>
+      <% if province.is_island_province? %>
+        <i class="fa-solid fa-island-tropical" style="color: #60a5fa;" title="Island"></i>
+      <% end %>
     </div>
   </td>
   <td>

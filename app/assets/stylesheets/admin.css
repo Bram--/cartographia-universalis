@@ -427,6 +427,35 @@ tr:hover td {
     box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2);
 }
 
+.toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s;
+}
+
+.toggle-label:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #f59e0b;
+}
+
+.toggle-input {
+    accent-color: #f59e0b;
+    width: 16px;
+    height: 16px;
+}
+
+.toggle-text {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #ccc;
+}
+
 /* ============================================
    BADGES
    ============================================ */
@@ -440,51 +469,10 @@ tr:hover td {
     font-weight: 500;
 }
 
-.badge-sage {
-    background: rgba(125, 154, 111, 0.2);
-    color: var(--cu-sage-dark);
-}
-
-.badge-terracotta {
-    background: rgba(184, 111, 76, 0.2);
-    color: var(--cu-terracotta-dark);
-}
-
-.badge-purple {
-    background: rgba(107, 91, 122, 0.2);
-    color: var(--cu-royal-purple-dark);
-}
-
-.badge-gold {
-    background: rgba(201, 162, 39, 0.2);
-    color: var(--cu-bronze);
-}
-
-.badge-crimson {
-    background: rgba(156, 61, 61, 0.2);
-    color: var(--cu-crimson-dark);
-}
-
-.badge-small {
-    background: rgba(107, 91, 122, 0.2);
-    color: var(--cu-royal-purple-dark);
-}
-
-.badge-large {
-    background: rgba(201, 162, 39, 0.2);
-    color: var(--cu-bronze);
-}
-
 .badge-success {
     background-color: #065f46;
     color: #ecfdf5;
     border: 1px solid #047857;
-}
-
-.badge-outline {
-    border: 1px dashed #4b5563;
-    color: #9ca3af;
-    background: transparent;
 }
 
 /* ============================================
@@ -509,64 +497,6 @@ tr:hover td {
    STATS GRID
    ============================================ */
 
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-}
-
-.stat-card {
-    background: var(--cu-cream);
-    border-radius: var(--border-radius-lg);
-    padding: 1.5rem;
-    border: 1px solid var(--cu-parchment-dark);
-    box-shadow: 0 2px 8px var(--cu-shadow);
-}
-
-.stat-card .stat-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: var(--border-radius);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.25rem;
-    margin-bottom: 1rem;
-}
-
-.stat-card .stat-icon.sage {
-    background: rgba(125, 154, 111, 0.2);
-    color: var(--cu-sage);
-}
-
-.stat-card .stat-icon.terracotta {
-    background: rgba(184, 111, 76, 0.2);
-    color: var(--cu-terracotta);
-}
-
-.stat-card .stat-icon.purple {
-    background: rgba(107, 91, 122, 0.2);
-    color: var(--cu-royal-purple);
-}
-
-.stat-card .stat-icon.gold {
-    background: rgba(201, 162, 39, 0.2);
-    color: var(--cu-gold);
-}
-
-.stat-value {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 600;
-    color: var(--cu-navy);
-}
-
-.stat-label {
-    font-size: 0.875rem;
-    color: var(--cu-ink-muted);
-}
-
 /* ============================================
    RESPONSIVE
    ============================================ */
@@ -575,10 +505,6 @@ tr:hover td {
     .sidebar {
         transform: translateX(-100%);
         transition: transform var(--transition-base);
-    }
-
-    .sidebar.open {
-        transform: translateX(0);
     }
 
     .main-content {
@@ -732,35 +658,6 @@ body.login-layout {
     color: var(--cu-navy);
 }
 
-.dev-display {
-    display: inline-flex;
-    gap: 0.25rem;
-    font-size: 0.8rem;
-    font-weight: 500;
-}
-
-.dev-tax {
-    color: var(--cu-gold);
-}
-
-.dev-prod {
-    color: var(--cu-sage);
-}
-
-.dev-man {
-    color: var(--cu-terracotta);
-}
-
-.dev-display span::after {
-    content: "/";
-    color: var(--cu-parchment-dark);
-    margin-left: 0.25rem;
-}
-
-.dev-display span:last-child::after {
-    content: none;
-}
-
 /* Realm Badge */
 .realm-badge {
     display: inline-flex;
@@ -802,10 +699,6 @@ body.login-layout {
     color: var(--cu-sage);
 }
 
-.coords.ai {
-    color: var(--cu-ink-muted);
-}
-
 .coords i {
     margin-left: 0.25rem;
     font-size: 0.7rem;
@@ -842,6 +735,16 @@ body.login-layout {
     color: var(--cu-crimson);
 }
 
+.province-chip:hover {
+    border-color: #f59e0b !important;
+    background: #252525 !important;
+    transform: translateY(-1px);
+}
+.province-chip-add:hover {
+    border-color: #f59e0b !important;
+    color: #f59e0b !important;
+}
+
 /* Empty State */
 .empty-state {
     padding: 4rem 2rem;
@@ -858,40 +761,6 @@ body.login-layout {
 /* ============================================
    FORM STYLES
    ============================================ */
-
-.form-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-}
-
-.form-section {
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--cu-parchment);
-}
-
-.form-section:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-}
-
-.form-section-title {
-    font-family: var(--font-display);
-    font-size: 1rem;
-    color: var(--cu-navy);
-    margin-bottom: 1.25rem;
-    font-weight: 600;
-}
-
-.form-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-}
-
-.form-row-3 {
-    grid-template-columns: repeat(3, 1fr);
-}
 
 .form-hint {
     font-size: 0.8rem;
@@ -998,17 +867,6 @@ body.login-layout {
 .pagination a:hover {
     background: var(--cu-parchment);
     border-color: var(--cu-gold);
-}
-
-.pagination .current {
-    background: var(--cu-navy);
-    color: var(--cu-parchment);
-    border: 1px solid var(--cu-navy);
-}
-
-.pagination .disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
 }
 
 /* ============================================
@@ -1121,15 +979,6 @@ body.login-layout {
 }
 
 /* Color swatch in table */
-.color-swatch {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
-    vertical-align: middle;
-    margin-right: 0.35rem;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-}
 
 /* File drop zone */
 .file-drop-zone {
@@ -1190,6 +1039,20 @@ body.login-layout {
     max-height: 120px;
     object-fit: contain;
     border-radius: 4px;
+}
+
+/* ============================================
+   REALMS
+   ============================================ */
+/* Province count fraction */
+.count-fraction {
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.count-fraction.count-complete {
+    color: #05261b;
 }
 
 /* ============================================
