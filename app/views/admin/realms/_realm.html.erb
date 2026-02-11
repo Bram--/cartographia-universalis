@@ -3,7 +3,7 @@
   <td>
     <div class="realm-identity">
       <% if realm.shield_image.attached? %>
-        <%= image_tag realm.shield_image.variant(resize_to_limit: [32, 32]),
+        <%= image_tag realm_shield_base64(realm, :thumb),
                       class: "realm-shield-thumb", alt: realm.name %>
       <% else %>
         <span class="realm-shield-placeholder">

@@ -4,7 +4,8 @@
 
   <% if @realm.errors.any? %>
     <div class="alert alert-error">
-      <strong><%= pluralize(@realm.errors.count, "error") %> prevented saving:</strong>
+      <strong><%= pluralize(@realm.errors.count, "error") %> prevented
+        saving:</strong>
       <ul>
         <% @realm.errors.full_messages.each do |msg| %>
           <li><%= msg %></li>
@@ -46,8 +47,7 @@
 
       <% if @realm.shield_image.attached? %>
         <div class="file-drop-preview" data-file-drop-target="preview">
-          <%= image_tag @realm.shield_image.variant(resize_to_limit: [120, 120]),
-                        class: "shield-preview-img" %>
+          <%= image_tag realm_shield_base64(@realm, :full), class: "shield-preview-img" %>
         </div>
       <% elsif @realm.shield_image_url.present? %>
         <div class="file-drop-preview" data-file-drop-target="preview">
@@ -58,9 +58,11 @@
       <% end %>
 
       <div class="file-drop-prompt" data-file-drop-target="prompt"
-           <% if @realm.shield_image.attached? || @realm.shield_image_url.present? %>style="display:none;"<% end %>>
+           <% if @realm.shield_image.attached? || @realm.shield_image_url.present? %>style="display:none;"
+      <% end %>>
         <i class="fa-solid fa-cloud-arrow-up"></i>
-        <p>Drop shield image here or <span class="file-drop-link">browse</span></p>
+        <p>Drop shield image here or <span class="file-drop-link">browse</span>
+        </p>
         <span class="file-drop-hint">PNG, JPEG, SVG, or WebP — max 2 MB</span>
       </div>
 

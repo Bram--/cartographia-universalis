@@ -1,6 +1,12 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # config/routes.rb — add these lines
+
+  root "map#index"
+  get "map",      to: "map#index", as: :map_index
+  get "map/data", to: "map#data",  as: :map_data
+
   namespace :admin do
     root "dashboard#index"
     get "login", to: "sessions#new"

@@ -22,4 +22,18 @@ class Area < ApplicationRecord
     when 1618 then religion_1618
     end
   end
+
+  def polygon_center
+    return nil if polygon_coordinates.blank?
+
+    # polygon_coordinates is an array of [x, y]
+    coords = polygon_coordinates.is_a?(String) ? JSON.parse(polygon_coordinates) : polygon_coordinates
+    return nil if coords.empty?
+
+    # Calculate average x and average y
+    avg_x = coords.map { |p| p[0] }.sum / coords.size.to_f
+    avg_y = coords.map { |p| p[1] }.sum / coords.size.to_f
+
+    [avg_x.round, avg_y.round]
+  end
 end

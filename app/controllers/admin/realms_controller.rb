@@ -3,7 +3,15 @@ class Admin::RealmsController < Admin::BaseController
   before_action :set_realm, only: [:show, :edit, :update, :destroy]
 
   def index
-    @realms = Realm.order(:name)
+    @realms = Realm.order(:name).includes(
+      shield_image_attachment: {
+        blob: {
+          variant_records: {
+            image_attachment: :blob
+          }
+        }
+      }
+    )
 
     if params[:search].present?
       @realms = @realms.where("realms.name LIKE ?", "%#{params[:search]}%")

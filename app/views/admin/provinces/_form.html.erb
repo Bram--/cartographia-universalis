@@ -29,22 +29,10 @@
                               { include_blank: "Select Area" }, class: "form-input" %>
     </div>
 
-    <%# Prepare the realm options with variant URLs for the dropdowns %>
-    <%
-      realm_options = Realm.order(:name).map do |r|
-        shield_path = if r.shield_image.attached?
-                        url_for(r.shield_image.variant(resize_to_limit: [32, 32]))
-                      else
-                        nil
-                      end
-        [r.name, r.id, { 'data-shield': shield_path }]
-      end
-    %>
-
     <div class="form-group">
       <%= f.label :owner_realm_1444_id, "1444 Owner", class: "form-label" %>
       <%= f.select :owner_realm_1444_id,
-                   options_for_select(realm_options, @province.owner_realm_1444_id),
+                   options_for_select(@realm_options, @province.owner_realm_1444_id),
                    { include_blank: "None" },
                    class: "form-input-no-border",
                    data: { controller: "tom-select" } %>
@@ -53,7 +41,7 @@
     <div class="form-group">
       <%= f.label :owner_realm_1618_id, "1618 Owner", class: "form-label" %>
       <%= f.select :owner_realm_1618_id,
-                   options_for_select(realm_options, @province.owner_realm_1618_id),
+                   options_for_select(@realm_options, @province.owner_realm_1618_id),
                    { include_blank: "None" },
                    class: "form-input-no-border",
                    data: { controller: "tom-select" } %>

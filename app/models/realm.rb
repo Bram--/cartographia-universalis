@@ -1,6 +1,11 @@
 # app/models/realm.rb
 class Realm < ApplicationRecord
-  has_one_attached :shield_image
+  has_one_attached :shield_image do |attachable|
+    attachable.variant :thumb, resize_to_limit: [32, 32]
+    attachable.variant :full, resize_to_limit: [64, 64]
+  end
+  after_save :process_shield_variant
+
   belongs_to :capital_area, class_name: "Area", optional: true
 
   has_many :provinces_as_1444_owner, class_name: "Province", foreign_key: :owner_realm_1444_id, dependent: :nullify
@@ -18,5 +23,10 @@ class Realm < ApplicationRecord
     elsif shield_image_url.present?
       shield_image_url
     end
+  end
+
+  def process_shield_variant
+    return unless shield_image.attached?
+    shield_image.variant(resize_to_limit: [32, 32]).processed
   end
 end

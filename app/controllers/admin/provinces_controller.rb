@@ -26,6 +26,18 @@ class Admin::ProvincesController < Admin::BaseController
   end
 
   def edit
+    @realm_options = Rails.cache.fetch("admin/realm_options_v1", expires_in: 12.hours) do
+      Realm.order(:name)
+      .with_attached_shield_image
+      .includes(shield_image_attachment: { blob: :variant_records })
+      .map do |r|
+        [
+          r.name,
+          r.id,
+          { data: { shield: helpers.realm_shield_base64(r, :thumb), } }
+        ]
+      end
+    end
   end
 
   def create
