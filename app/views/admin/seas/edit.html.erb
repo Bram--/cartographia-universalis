@@ -1,0 +1,15 @@
+<%# app/views/admin/seas/edit.html.erb %>
+<% content_for(:title) { "Edit Sea: #{@sea.name}" } %>
+<% content_for(:breadcrumb) do %>
+  <a href="<%= admin_seas_path %>">Sea Zones</a> / <span>Edit</span>
+<% end %>
+
+<div class="page-header">
+  <h1 class="page-title">Update Charts: <%= @sea.name %></h1>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <%= render "form", sea: @sea %>
+  </div>
+</div>

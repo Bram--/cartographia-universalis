@@ -25,7 +25,8 @@ class Admin::RealmsController < Admin::BaseController
   def create
     @realm = Realm.new(realm_params)
     if @realm.save
-      redirect_to admin_realms_path, notice: "Realm created successfully."
+      # Redirect back to the index, preserving the page if it was passed
+      redirect_to admin_realms_path(page: params[:page]), notice: "Realm created successfully."
     else
       render :new, status: :unprocessable_entity
     end
@@ -33,7 +34,8 @@ class Admin::RealmsController < Admin::BaseController
 
   def update
     if @realm.update(realm_params)
-      redirect_to admin_realms_path, notice: "Realm updated successfully."
+      # Redirect back to the specific page of the index
+      redirect_to admin_realms_path(page: params[:page]), notice: "Realm updated successfully."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -41,7 +43,7 @@ class Admin::RealmsController < Admin::BaseController
 
   def destroy
     @realm.destroy
-    redirect_to admin_realms_path, notice: "Realm deleted."
+    redirect_to admin_realms_path(page: params[:page]), notice: "Realm deleted."
   end
 
   private
@@ -51,6 +53,7 @@ class Admin::RealmsController < Admin::BaseController
   end
 
   def realm_params
+    # Note: Ensure :page is NOT in realm_params, as it's a top-level param, not a model attribute
     params.expect(realm: [:name, :color, :capital_area_id, :shield_image, :shield_image_url])
   end
 end

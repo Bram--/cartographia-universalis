@@ -3,8 +3,8 @@ namespace :provinces do
   desc "Use Gemini to detect AI x/y coordinates for top-t provinces missing them"
   desc "Usage: rake provinces:detect_ai_coords TOP=10 YEAR=1444 MODEL=gemini-2.0-flash"
   task detect_ai_coords: :environment do
-    top   = ENV.fetch("TOP", "10").to_i
-    era   = ENV.fetch("YEAR", "1444")
+    top = ENV.fetch("TOP", "250").to_i
+    era = ENV.fetch("YEAR", "1444")
     model = ENV.fetch("MODEL", "gemini-3-flash-preview")
 
     RubyLLM.configure do |config|
@@ -21,10 +21,10 @@ namespace :provinces do
       Return ONLY valid JSON, no other text.
     INSTRUCTION
 
-    image_url = Rails.root.join("app", "assets", "images", "#{era}-small.jpg")
+    image_url = Rails.root.join("app", "assets", "images", "#{era}-half.jpg")
 
     provinces = Province
-                .where("(ai_x IS NULL OR ai_y IS NULL) AND (verified_x IS NULL OR verified_y IS NULL)")
+                .where("(verified_x IS NULL OR verified_y IS NULL) AND (ai_x IS NULL OR ai_y IS NULL)")
                 .limit(top)
 
     if provinces.empty?

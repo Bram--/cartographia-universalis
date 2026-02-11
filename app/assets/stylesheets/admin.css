@@ -421,6 +421,12 @@ tr:hover td {
     transition: all var(--transition-fast);
 }
 
+.form-input-no-border {
+    width: 100%;
+    padding: 0;
+    font-size: 0.875rem;
+}
+
 .form-input:focus {
     outline: none;
     border-color: var(--cu-gold);
@@ -453,7 +459,6 @@ tr:hover td {
 .toggle-text {
     font-size: 0.85rem;
     font-weight: 500;
-    color: #ccc;
 }
 
 /* ============================================
@@ -922,6 +927,31 @@ body.login-layout {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+}
+
+/* Add to your CSS */
+.ts-control {
+    background: var(--cu-cream) !important;
+    border: 1px solid var(--cu-parchment-dark) !important;
+    color: var(--cu-navy) !important;
+    font-family: var(--font-body);
+}
+
+.ts-dropdown {
+    background: var(--cu-cream) !important;
+    border: 1px solid var(--cu-parchment-dark) !important;
+}
+
+.ts-dropdown .active {
+    background-color: var(--cu-parchment) !important;
+    color: var(--cu-navy) !important;
+}
+
+.realm-shield-thumb {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    vertical-align: middle;
 }
 
 /* Compact table variant */

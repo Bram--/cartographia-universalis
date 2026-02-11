@@ -1,0 +1,31 @@
+<tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_sea_path(sea) %>')" style="cursor:pointer;">
+  <td class="province-name"><%= sea.name %></td>
+  <td class="text-center">
+             <span class="badge" style="background: var(--cu-parchment); color: var(--cu-navy);">
+               <%= sea.trade_protection_slots %>
+             </span>
+  </td>
+  <td class="text-center">
+    <% if sea.verified_x.present? %>
+              <span class="coords verified">
+                (<%= sea.verified_x %>, <%= sea.verified_y %>)
+                <i class="fa-solid fa-check-circle" title="Verified"></i>
+              </span>
+    <% else %>
+      <span class="text-muted">—</span>
+    <% end %>
+  </td>
+  <td class="text-right">
+    <div class="action-buttons">
+      <%= link_to edit_admin_sea_path(sea), class: "btn-action" do %>
+        <i class="fa-solid fa-pen-to-square"></i>
+      <% end %>
+      <%= button_to admin_sea_path(sea), method: :delete,
+                    class: "btn-action btn-action-danger",
+                    data: { confirm: "Are you sure?" },
+                    onclick: "event.stopPropagation();" do %>
+        <i class="fa-solid fa-trash"></i>
+      <% end %>
+    </div>
+  </td>
+</tr>

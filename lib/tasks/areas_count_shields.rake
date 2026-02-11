@@ -1,15 +1,10 @@
 namespace :areas do
   desc "Count shields in cropped area images using Gemini and store in estimated_provinces"
-  desc "Usage: rake areas:count_shields YEAR=1444 or YEAR=1618"
+  desc "Usage: rake areas:count_shields"
   task count_shields: :environment do
-    year = ENV.fetch("YEAR") { abort "ERROR: Please provide YEAR=1444 or YEAR=1618" }
-    top = ENV.fetch("TOP", "10").to_i
+    top = ENV.fetch("TOP", "102").to_i
 
-    unless %w[1444 1618].include?(year)
-      abort "ERROR: YEAR must be 1444 or 1618"
-    end
-
-    image_dir = Rails.root.join("data", "images", year)
+    image_dir = Rails.root.join("data", "images")
 
     unless Dir.exist?(image_dir)
       abort "ERROR: Image directory not found: #{image_dir}. Run rake areas:crop_polygons first."
@@ -25,9 +20,7 @@ namespace :areas do
       You are analyzing map sections from Europa Universalis the board game.
       Your task is to count the number of provinces visible in the image.
 
-      Count the following as provinces:
-      1. Large shields (coat of arms icons) - do NOT count smaller shields that appear on top of or slightly behind a larger shield, only count the main/largest shield for each location
-      2. White or grey stroked circles containing the number 1, 2, or 3
+      Count the following as provinces: shields (coat of arms icons) that have a silver or golden border - do NOT count smaller shields that appear on top of or slightly behind a larger shield.
 
       Return ONLY a single integer number representing the total count.
       Do not include any other text, explanation, or formatting.
@@ -35,7 +28,7 @@ namespace :areas do
     INSTRUCTION
 
     areas = Area.where("polygon_coordinates IS NOT NULL AND polygon_coordinates != '[]'")
-            .where(estimated_provinces: 0)
+            # .where(estimated_provinces: 0)
             .order(:name)
             .limit(top)
 
@@ -64,7 +57,7 @@ namespace :areas do
         print "🔍 #{area.name}... "
         $stdout.flush
 
-        response = chat.ask("How many shields are visible in this image?", with: image_path.to_s)
+        response = chat.ask("How many provinces are visible in this image?", with: image_path.to_s)
         count = response.content.strip.to_i
 
         area.update!(estimated_provinces: count)

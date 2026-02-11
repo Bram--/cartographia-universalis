@@ -24,14 +24,34 @@
                               { include_blank: "Select Area" }, class: "form-input" %>
     </div>
 
+    <%# Prepare the realm options with variant URLs for the dropdowns %>
+    <%
+      realm_options = Realm.order(:name).map do |r|
+        shield_path = if r.shield_image.attached?
+                        url_for(r.shield_image.variant(resize_to_limit: [32, 32]))
+                      else
+                        nil
+                      end
+        [r.name, r.id, { 'data-shield': shield_path }]
+      end
+    %>
+
     <div class="form-group">
       <%= f.label :owner_realm_1444_id, "1444 Owner", class: "form-label" %>
-      <%= f.collection_select :owner_realm_1444_id, Realm.order(:name), :id, :name, { include_blank: "None" }, class: "form-input" %>
+      <%= f.select :owner_realm_1444_id,
+                   options_for_select(realm_options, @province.owner_realm_1444_id),
+                   { include_blank: "None" },
+                   class: "form-input-no-border",
+                   data: { controller: "tom-select" } %>
     </div>
 
     <div class="form-group">
       <%= f.label :owner_realm_1618_id, "1618 Owner", class: "form-label" %>
-      <%= f.collection_select :owner_realm_1618_id, Realm.order(:name), :id, :name, { include_blank: "None" }, class: "form-input" %>
+      <%= f.select :owner_realm_1618_id,
+                   options_for_select(realm_options, @province.owner_realm_1618_id),
+                   { include_blank: "None" },
+                   class: "form-input-no-border",
+                   data: { controller: "tom-select" } %>
     </div>
 
     <div class="form-group">
@@ -41,24 +61,19 @@
                    { include_blank: "Select Size" }, class: "form-input" %>
     </div>
 
-    <div class="form-group">
-      <label class="toggle-label">
+
+    <div class="form-group" style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+      <label class="toggle-label" style="flex: 0 1 auto; white-space: nowrap;">
         <%= f.check_box :has_port, class: "toggle-input" %>
-        <span class="toggle-text">Has a port</span>
+        <span class="toggle-text">Port</span>
       </label>
-    </div>
 
-    <%# --- Added Gold Toggle --- %>
-    <div class="form-group">
-      <label class="toggle-label" title="Gold producing province">
+      <label class="toggle-label" title="Gold producing province" style="flex: 0 1 auto; white-space: nowrap;">
         <%= f.check_box :is_gold_province, class: "toggle-input" %>
-        <span class="toggle-text">Gold province</span>
+        <span class="toggle-text">Gold Province</span>
       </label>
-    </div>
 
-    <%# --- Added Island Toggle --- %>
-    <div class="form-group">
-      <label class="toggle-label" title="Island or archipelago">
+      <label class="toggle-label" title="Island or archipelago" style="flex: 0 1 auto; white-space: nowrap;">
         <%= f.check_box :is_island_province, class: "toggle-input" %>
         <span class="toggle-text">Island</span>
       </label>

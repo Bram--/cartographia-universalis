@@ -1,23 +1,17 @@
 namespace :areas do
   desc "Crop polygon regions from source maps for all Areas and save as individual images"
-  desc "Usage: rake areas:crop_polygons YEAR=1444 or YEAR=1618"
+  desc "Usage: rake areas:crop_polygons"
   task crop_polygons: :environment do
     require "mini_magick"
     require "tempfile"
 
-    year = ENV.fetch("YEAR") { abort "ERROR: Please provide YEAR=1444 or YEAR=1618" }
-
-    unless %w[1444 1618].include?(year)
-      abort "ERROR: YEAR must be 1444 or 1618"
-    end
-
-    source_path = Rails.root.join("app", "assets", "images", "#{year}.jpg").to_s
+    source_path = Rails.root.join("app", "assets", "images", "1444.jpg").to_s
 
     unless File.exist?(source_path)
       abort "ERROR: Source image not found: #{source_path}"
     end
 
-    output_dir = Rails.root.join("data", "images", year)
+    output_dir = Rails.root.join("data", "images")
     FileUtils.mkdir_p(output_dir)
 
     source_image = MiniMagick::Image.open(source_path)

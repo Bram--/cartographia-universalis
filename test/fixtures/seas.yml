@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  verified_x: 1
+  verified_y: 1
+  trade_protection_slots: 1
+
+two:
+  name: MyString
+  verified_x: 1
+  verified_y: 1
+  trade_protection_slots: 1

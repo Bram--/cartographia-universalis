@@ -1,0 +1,48 @@
+<%# app/views/admin/seas/_form.html.erb %>
+<%= form_with model: [:admin, sea], class: "sea-form" do |f| %>
+  <div class="inline-form">
+    <div class="form-group">
+      <%= f.label :name, class: "form-label" %>
+      <%= f.text_field :name, class: "form-input", required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :trade_protection_slots, "Trade Protection Slots", class: "form-label" %>
+      <%= f.number_field :trade_protection_slots, class: "form-input", min: 0 %>
+    </div>
+  </div>
+
+  <%# ── Map Picker (Point Mode) ─────────────────────────────────────── %>
+  <%
+    map_layers = [
+      { url: asset_path('1444.jpg'), label: '1444' },
+      { url: asset_path('1618.jpg'), label: '1618' },
+    ]
+
+    map_picker_data = {
+      controller:                    "map-picker",
+      map_picker_image_width_value:  7731,
+      map_picker_image_height_value: 4611,
+      map_picker_mode_value:         "point",
+      map_picker_maps_value:         map_layers.to_json,
+      map_picker_active_map_value:   0,
+    }
+
+    map_picker_data[:map_picker_verified_x_value] = @sea.verified_x if @sea.verified_x
+    map_picker_data[:map_picker_verified_y_value] = @sea.verified_y if @sea.verified_y
+  %>
+
+  <%= tag.div class: "form-group", data: map_picker_data do %>
+    <label class="form-label">Sea Location</label>
+    <div data-map-picker-target="container"
+         style="width:100%; height:500px; border-radius:8px; border:1px solid #333;"></div>
+
+    <%= f.hidden_field :verified_x, data: { map_picker_target: "coordX" } %>
+    <%= f.hidden_field :verified_y, data: { map_picker_target: "coordY" } %>
+  <% end %>
+
+  <div class="form-actions">
+    <%= link_to "Cancel", admin_seas_path, class: "btn btn-outline" %>
+    <%= f.submit class: "btn btn-gold" %>
+  </div>
+<% end %>

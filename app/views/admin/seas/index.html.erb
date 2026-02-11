@@ -1,0 +1,45 @@
+<%# app/views/admin/seas/index.html.erb %>
+<% content_for(:title) { "Sea Zones" } %>
+<% content_for(:breadcrumb) do %>
+  <a href="<%= admin_root_path %>">Dashboard</a> / <span>Sea Zones</span>
+<% end %>
+
+<div class="page-header">
+  <h1 class="page-title">
+    Sea Zones
+    <span class="count-badge"><%= @seas.total_count %></span>
+  </h1>
+  <%= link_to new_admin_sea_path, class: "btn btn-gold" do %>
+    <i class="fa-solid fa-anchor"></i>
+    Add Sea Zone
+  <% end %>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+      <tr>
+        <th>Name</th>
+        <th class="text-center">Protection Slots</th>
+        <th class="text-center">Coords</th>
+        <th class="text-right">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <%= render @seas %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if @seas.empty? %>
+    <div class="empty-state">
+      <i class="fa-solid fa-water"></i>
+      <p>No sea zones mapped yet.</p>
+    </div>
+  <% end %>
+</div>
+
+<div class="pagination-wrapper">
+  <%= paginate @seas %>
+</div>

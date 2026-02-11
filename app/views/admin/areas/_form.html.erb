@@ -1,7 +1,8 @@
 <%= form_with model: [:admin, @area], class: "area-form" do |f| %>
   <% if @area.errors.any? %>
     <div class="alert alert-error">
-      <strong><%= pluralize(@area.errors.count, "error") %> prevented saving:</strong>
+      <strong><%= pluralize(@area.errors.count, "error") %> prevented
+        saving:</strong>
       <ul>
         <% @area.errors.full_messages.each do |msg| %>
           <li><%= msg %></li>
@@ -47,12 +48,12 @@
     other_areas = Area.all_polygons_except(@area.id)
 
     map_picker_data = {
-      controller:                    "map-picker",
-      map_picker_image_width_value:  7731,
+      controller: "map-picker",
+      map_picker_image_width_value: 7731,
       map_picker_image_height_value: 4611,
-      map_picker_mode_value:         "polygon",
-      map_picker_maps_value:         map_layers.to_json,
-      map_picker_active_map_value:   0,
+      map_picker_mode_value: "polygon",
+      map_picker_maps_value: map_layers.to_json,
+      map_picker_active_map_value: 0,
       map_picker_polygon_color_value: "#f59e0b",
       map_picker_overlay_polygons_value: other_areas.to_json # Pass overlays here
     }
@@ -119,7 +120,8 @@
                        data: { map_picker_target: "polygonData" } %>
 
     <p class="form-hint" style="margin-top:0.5rem; font-size:0.85rem; color:#999;">
-      Click <strong>Show Other Areas</strong> to see existing boundaries. Click <strong>Draw</strong> to start drawing.
+      Click <strong>Show Other Areas</strong> to see existing boundaries. Click
+      <strong>Draw</strong> to start drawing.
     </p>
   <% end %>
 
@@ -129,9 +131,10 @@
   </div>
 
 
+
   <% if @area.persisted? %>
-    <div class="area-provinces-section" style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #333;">
-      <h3 class="card-title" style="margin-bottom: 1rem;">
+    <div class="area-provinces-section" style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--cu-parchment);">
+      <h3 class="page-title" style="font-size: 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center;">
         Provinces
         <span class="count-badge"><%= @area.provinces.count %></span>
       </h3>
@@ -140,31 +143,32 @@
         <% @area.provinces.order(:name).each do |province| %>
           <%= link_to edit_admin_province_path(province),
                       class: "province-chip",
-                      style: "display: flex; align-items: center; gap: 0.5rem; background: #1a1a1a; border: 1px solid #333; padding: 0.4rem 0.75rem; border-radius: 6px; text-decoration: none; color: inherit; transition: all 0.2s;" do %>
+                      style: "display: flex; align-items: center; gap: 0.625rem; background: var(--cu-cream); border: 1px solid var(--cu-parchment-dark); padding: 0.5rem 0.875rem; border-radius: var(--border-radius); text-decoration: none; color: var(--cu-navy); transition: all var(--transition-fast); box-shadow: 0 1px 3px var(--cu-shadow);" do %>
 
-            <span class="province-name" style="font-weight: 500;"><%= province.name %></span>
+            <span class="province-name" style="font-weight: 600; font-size: 0.875rem;"><%= province.name %></span>
 
-            <div class="province-icons" style="display: flex; gap: 0.35rem; font-size: 0.75rem; color: #888;">
+            <div class="province-icons" style="display: flex; gap: 0.4rem; font-size: 0.8rem; color: var(--cu-ink-muted);">
               <% if province.has_port %>
-                <i class="fa-solid fa-anchor" title="Port"></i>
+                <i class="fa-solid fa-anchor" title="Port" style="color: var(--cu-navy-light);"></i>
               <% end %>
               <% if province.is_gold_province %>
-                <i class="fa-solid fa-coins" style="color: #ffd700;" title="Gold Province"></i>
+                <i class="fa-solid fa-coins" title="Gold Province" style="color: var(--cu-gold);"></i>
               <% end %>
               <% if province.is_island_province %>
-                <i class="fa-solid fa-island-tropical" style="color: #60a5fa;" title="Island"></i>
+                <i class="fa-solid fa-island-tropical" title="Island" style="color: var(--cu-sage);"></i>
               <% end %>
             </div>
           <% end %>
         <% end %>
 
-        <%= link_to new_admin_province_path(),
+        <%= link_to new_admin_province_path(province: { area_id: @area.id }),
                     class: "province-chip-add",
-                    style: "display: flex; align-items: center; gap: 0.5rem; background: transparent; border: 1px dashed #444; padding: 0.4rem 0.75rem; border-radius: 6px; text-decoration: none; color: #888; transition: all 0.2s;" do %>
-          <i class="fa-solid fa-plus"></i>
+                    style: "display: flex; align-items: center; gap: 0.5rem; background: transparent; border: 1px dashed var(--cu-parchment-dark); padding: 0.5rem 0.875rem; border-radius: var(--border-radius); text-decoration: none; color: var(--cu-ink-muted); font-size: 0.875rem; transition: all var(--transition-fast);" do %>
+          <i class="fa-solid fa-plus" style="font-size: 0.75rem;"></i>
           <span>Add Province</span>
         <% end %>
       </div>
     </div>
   <% end %>
+
 <% end %>

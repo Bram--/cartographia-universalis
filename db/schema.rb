@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_10_132956) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_11_151530) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -89,6 +89,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_10_132956) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "shield_image_url"
+    t.binary "shield_embedding"
     t.index ["capital_area_id"], name: "index_realms_on_capital_area_id"
     t.index ["name"], name: "index_realms_on_name", unique: true
   end
@@ -100,6 +101,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_10_132956) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_religions_on_name", unique: true
+  end
+
+  create_table "seas", force: :cascade do |t|
+    t.string "name"
+    t.integer "verified_x"
+    t.integer "verified_y"
+    t.integer "trade_protection_slots"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "trade_nodes", force: :cascade do |t|

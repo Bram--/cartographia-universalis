@@ -1,0 +1,15 @@
+<%# app/views/admin/seas/new.html.erb %>
+<% content_for(:title) { "New Sea Zone" } %>
+<% content_for(:breadcrumb) do %>
+  <a href="<%= admin_seas_path %>">Sea Zones</a> / <span>New</span>
+<% end %>
+
+<div class="page-header">
+  <h1 class="page-title">Chart New Sea Zone</h1>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <%= render "form", sea: @sea %>
+  </div>
+</div>

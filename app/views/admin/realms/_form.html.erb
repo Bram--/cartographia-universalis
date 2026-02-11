@@ -1,5 +1,7 @@
 <%# app/views/admin/realms/_form.html.erb %>
 <%= form_with model: [:admin, @realm], class: "realm-form", html: { multipart: true } do |f| %>
+  <%= hidden_field_tag :page, params[:page] %>
+
   <% if @realm.errors.any? %>
     <div class="alert alert-error">
       <strong><%= pluralize(@realm.errors.count, "error") %> prevented saving:</strong>

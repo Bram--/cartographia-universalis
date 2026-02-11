@@ -7,11 +7,12 @@ Rails.application.routes.draw do
     post "login", to: "sessions#create"
     delete "logout", to: "sessions#destroy"
 
-    resources :provinces
     resources :areas
-    resources :trade_nodes
+    resources :eras
+    resources :provinces
     resources :realms
     resources :religions
-    resources :eras
+    resources :seas
+    resources :trade_nodes
   end
 end

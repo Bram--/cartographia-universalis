@@ -74,3 +74,5 @@ gem "active_storage_validations", "~> 3.0"
 gem "image_processing", "~> 1.14"
 
 gem "csv", "~> 3.3"
+
+gem "clip-rb", "~> 2.0"

@@ -1,12 +1,10 @@
 <%# app/views/admin/realms/_realm.html.erb %>
-<tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_realm_path(realm) %>')" style="cursor: pointer;">
+<tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_realm_path(realm, page: params[:page]) %>')" style="cursor: pointer;">
   <td>
     <div class="realm-identity">
       <% if realm.shield_image.attached? %>
         <%= image_tag realm.shield_image.variant(resize_to_limit: [32, 32]),
                       class: "realm-shield-thumb", alt: realm.name %>
-      <% elsif realm.shield_image_url.present? %>
-        <%= image_tag realm.shield_image_url, class: "realm-shield-thumb", alt: realm.name %>
       <% else %>
         <span class="realm-shield-placeholder">
           <i class="fa-solid fa-shield-halved"></i>
@@ -26,10 +24,10 @@
   </td>
   <td class="text-right">
     <div class="action-buttons" onclick="event.stopPropagation()">
-      <%= link_to edit_admin_realm_path(realm), class: "btn-action", title: "Edit" do %>
+      <%= link_to edit_admin_realm_path(realm, page: params[:page]), class: "btn-action", title: "Edit" do %>
         <i class="fa-solid fa-pen"></i>
       <% end %>
-      <%= button_to admin_realm_path(realm), method: :delete, class: "btn-action btn-action-danger", title: "Delete", data: { turbo_confirm: "Delete #{realm.name}?" } do %>
+      <%= button_to admin_realm_path(realm, page: params[:page]), method: :delete, class: "btn-action btn-action-danger", title: "Delete", data: { turbo_confirm: "Delete #{realm.name}?" } do %>
         <i class="fa-solid fa-trash"></i>
       <% end %>
     </div>
