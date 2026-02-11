@@ -15,14 +15,15 @@ export default class extends Controller {
         aiY:         Number,
         verifiedX:   Number,
         verifiedY:   Number,
-        mode:        { type: String, default: "point" }, // "point" | "polygon"
+        focusX:      Number, // New: X coordinate to focus on (no marker)
+        focusY:      Number, // New: Y coordinate to focus on (no marker)
+        mode:        { type: String, default: "point" },
         readonly:    { type: Boolean, default: false },
         maps:        Array,
         activeMap:   { type: Number, default: 0 },
-        polygon:     String, // JSON string of existing polygon coords (normalized 0-1000)
+        polygon:     String,
         polygonColor: { type: String, default: "#f59e0b" },
-        overlayPolygons: Array, // Array of { name, points }
-
+        overlayPolygons: Array,
     }
 
     connect() {
@@ -195,25 +196,37 @@ export default class extends Controller {
         this.imageOverlay = L.imageOverlay(this._currentMapUrl(), bounds).addTo(this.map)
     }
 
+
     _setInitialView() {
+        // 1. If we are in polygon mode and have a polygon, fit to it
         if (this.modeValue === "polygon") {
             const existing = this._getExistingPolygonPixelCoords()
             if (existing && existing.length > 2) {
-                // Fit to polygon bounds
                 const latLngs = existing.map(([x, y]) => this.map.unproject([x, y], 0))
-                const polyBounds = L.latLngBounds(latLngs)
-                this.map.fitBounds(polyBounds.pad(0.3))
+                this.map.fitBounds(L.latLngBounds(latLngs).pad(0.3))
                 return
             }
         }
 
+        // 2. If we have a verified or AI point, center on that and zoom in
         const coords = this._resolvedCoords()
         if (coords) {
             const latLng = this.map.unproject([coords.x, coords.y], 0)
             this.map.setView(latLng, -1)
-        } else {
-            this.map.fitBounds(this.imageBounds)
+            return
         }
+
+        // 3. NEW: If we have focus coordinates (e.g. from an Area center), zoom there
+        if (this.hasFocusXValue && this.hasFocusYValue) {
+            const px = (this.focusXValue / 1000) * this.imageWidthValue
+            const py = (this.focusYValue / 1000) * this.imageHeightValue
+            const latLng = this.map.unproject([px, py], 0)
+            this.map.setView(latLng, -1)
+            return
+        }
+
+        // 4. Default: Show the whole map
+        this.map.fitBounds(this.imageBounds)
     }
 
     // ---------------------------------------------------------------------------

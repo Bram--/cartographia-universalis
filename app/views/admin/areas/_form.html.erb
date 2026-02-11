@@ -11,6 +11,11 @@
     </div>
   <% end %>
 
+  <div class="form-actions">
+    <%= link_to "Cancel", admin_areas_path, class: "btn btn-outline" %>
+    <%= f.submit class: "btn btn-gold" %>
+  </div>
+
   <div class="inline-form">
     <div class="form-group">
       <%= f.label :name, class: "form-label" %>
@@ -124,13 +129,6 @@
       <strong>Draw</strong> to start drawing.
     </p>
   <% end %>
-
-  <div class="form-actions">
-    <%= link_to "Cancel", admin_areas_path, class: "btn btn-outline" %>
-    <%= f.submit class: "btn btn-gold" %>
-  </div>
-
-
 
   <% if @area.persisted? %>
     <div class="area-provinces-section" style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--cu-parchment);">

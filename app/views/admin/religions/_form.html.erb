@@ -11,6 +11,11 @@
     </div>
   <% end %>
 
+  <div class="form-group form-group-actions">
+    <%= link_to "Cancel", admin_religions_path, class: "btn btn-outline" %>
+    <%= f.submit "Save", class: "btn btn-gold btn-sm" %>
+  </div>
+
   <%
     existing_groups = Religion.distinct.where.not(group: [nil, ""]).order(:group).pluck(:group)
   %>
@@ -39,11 +44,6 @@
         <%= f.text_field :color, class: "form-input form-input-sm form-color-text",
                          placeholder: "#hex", maxlength: 7 %>
       </div>
-    </div>
-
-    <div class="form-group form-group-actions">
-      <%= f.submit "Save", class: "btn btn-gold btn-sm" %>
-      <%= link_to "✕", admin_religions_path, class: "btn btn-outline btn-sm" %>
     </div>
   </div>
 <% end %>

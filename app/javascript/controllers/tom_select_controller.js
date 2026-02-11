@@ -10,7 +10,7 @@ export default class extends Controller {
                 option: function(data, escape) {
                     const shieldUrl = data.shield; // Retrieved from the data-shield attribute
                     const shield = shieldUrl ?
-                        `<img src="${shieldUrl}" class="realm-shield-thumb" style="width:20px; height:20px; object-fit:contain; margin-right:8px;">` :
+                        `<img src="${shieldUrl}" class="realm-shield-thumb" style="margin-right:8px;">` :
                         `<div class="realm-shield-placeholder" style="display:inline-block; width:20px; text-align:center; margin-right:8px; opacity:0.3;"><i class="fa-solid fa-shield"></i></div>`;
 
                     return `<div style="display:flex; align-items:center; padding: 4px 8px;">
@@ -21,7 +21,7 @@ export default class extends Controller {
                 item: function(data, escape) {
                     const shieldUrl = data.shield;
                     const shield = shieldUrl ?
-                        `<img src="${shieldUrl}" class="realm-shield-thumb" style="width:18px; height:18px; object-fit:contain; margin-right:6px;">` :
+                        `<img src="${shieldUrl}" class="realm-shield-thumb" style="margin-right:6px;">` :
                         `<span style="margin-right:6px; opacity:0.3;"><i class="fa-solid fa-shield"></i></span>`;
 
                     return `<div style="display:flex; align-items:center;">

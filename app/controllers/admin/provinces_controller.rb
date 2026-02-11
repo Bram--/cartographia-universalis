@@ -22,7 +22,7 @@ class Admin::ProvincesController < Admin::BaseController
   end
 
   def new
-    @province = Province.new
+    @province = Province.new(area_id: params.dig(:province, :area_id))
   end
 
   def edit

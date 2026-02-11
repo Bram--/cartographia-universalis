@@ -12,6 +12,11 @@
     </div>
   <% end %>
 
+  <div class="form-actions">
+    <%= link_to "Cancel", admin_provinces_path, class: "btn btn-outline" %>
+    <%= f.submit class: "btn btn-gold" %>
+  </div>
+
   <div class="inline-form">
     <div class="form-group">
       <%= f.label :name, class: "form-label" %>
@@ -96,8 +101,14 @@
       map_picker_active_map_value: 0,
     }
 
-    map_picker_data[:map_picker_ai_x_value] = @province.ai_x if @province.ai_x
-    map_picker_data[:map_picker_ai_y_value] = @province.ai_y if @province.ai_y
+    if @province.area&.polygon_coordinates.present?
+      center_x, center_y = @province.area.polygon_center
+      map_picker_data[:map_picker_focus_x_value] = center_x
+      map_picker_data[:map_picker_focus_y_value] = center_y
+    end
+
+    # map_picker_data[:map_picker_ai_x_value] = @province.ai_x if @province.ai_x
+    # map_picker_data[:map_picker_ai_y_value] = @province.ai_y if @province.ai_y
     map_picker_data[:map_picker_verified_x_value] = @province.verified_x if @province.verified_x
     map_picker_data[:map_picker_verified_y_value] = @province.verified_y if @province.verified_y
   %>
@@ -141,9 +152,4 @@
       <% end %>
     </p>
   <% end %>
-
-  <div class="form-actions">
-    <%= link_to "Cancel", admin_provinces_path, class: "btn btn-outline" %>
-    <%= f.submit class: "btn btn-gold" %>
-  </div>
 <% end %>

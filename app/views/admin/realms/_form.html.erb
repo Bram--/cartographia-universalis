@@ -13,6 +13,11 @@
     </div>
   <% end %>
 
+  <div class="form-actions">
+    <%= link_to "Cancel", admin_realms_path, class: "btn btn-outline" %>
+    <%= f.submit "Save Realm", class: "btn btn-gold" %>
+  </div>
+
   <div class="compact-form-grid">
     <div class="form-group">
       <%= f.label :name, class: "form-label" %>
@@ -71,10 +76,5 @@
         <i class="fa-solid fa-trash"></i> Remove
       </button>
     <% end %>
-  </div>
-
-  <div class="form-actions">
-    <%= link_to "Cancel", admin_realms_path, class: "btn btn-outline" %>
-    <%= f.submit "Save Realm", class: "btn btn-gold" %>
   </div>
 <% end %>

@@ -1,5 +1,9 @@
-<%# app/views/admin/seas/_form.html.erb %>
 <%= form_with model: [:admin, sea], class: "sea-form" do |f| %>
+  <div class="form-actions">
+    <%= link_to "Cancel", admin_seas_path, class: "btn btn-outline" %>
+    <%= f.submit class: "btn btn-gold" %>
+  </div>
+
   <div class="inline-form">
     <div class="form-group">
       <%= f.label :name, class: "form-label" %>
@@ -40,9 +44,4 @@
     <%= f.hidden_field :verified_x, data: { map_picker_target: "coordX" } %>
     <%= f.hidden_field :verified_y, data: { map_picker_target: "coordY" } %>
   <% end %>
-
-  <div class="form-actions">
-    <%= link_to "Cancel", admin_seas_path, class: "btn btn-outline" %>
-    <%= f.submit class: "btn btn-gold" %>
-  </div>
 <% end %>

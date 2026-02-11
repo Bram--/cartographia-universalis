@@ -10,6 +10,11 @@
     </div>
   <% end %>
 
+  <div class="form-actions">
+    <%= link_to "Cancel", admin_trade_nodes_path, class: "btn btn-outline" %>
+    <%= f.submit class: "btn btn-gold" %>
+  </div>
+
   <div class="compact-form-grid">
     <div class="form-group">
       <%= f.label :name, class: "form-label" %>
@@ -84,10 +89,5 @@
       <% end %>
     </p>
   <% end %>
-  
-  <div class="form-actions">
-    <%= link_to "Cancel", admin_provinces_path, class: "btn btn-outline" %>
-    <%= f.submit class: "btn btn-gold" %>
-  </div>
 <% end %>
 
