@@ -8,8 +8,8 @@ class Realm < ApplicationRecord
 
   belongs_to :capital_area, class_name: "Area", optional: true
 
-  has_many :provinces_as_1444_owner, class_name: "Province", foreign_key: :owner_realm_1444_id, dependent: :nullify
-  has_many :provinces_as_1618_owner, class_name: "Province", foreign_key: :owner_realm_1618_id, dependent: :nullify
+  has_many :provinces_1444, class_name: 'Province', foreign_key: 'owner_realm_1444_id', dependent: :nullify
+  has_many :provinces_1618, class_name: 'Province', foreign_key: 'owner_realm_1618_id', dependent: :nullify
 
   validates :name, presence: true, uniqueness: true
   validates :shield_image, content_type: { in: %w[image/png image/jpeg image/svg+xml image/webp], message: "must be PNG, JPEG, SVG, or WebP" },

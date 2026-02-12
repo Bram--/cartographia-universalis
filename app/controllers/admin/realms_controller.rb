@@ -4,6 +4,9 @@ class Admin::RealmsController < Admin::BaseController
 
   def index
     @realms = Realm.order(:name).includes(
+      :capital_area,
+      :provinces_1444,
+      :provinces_1618,
       shield_image_attachment: {
         blob: {
           variant_records: {

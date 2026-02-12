@@ -13,32 +13,48 @@
       <% end %>
     </div>
   </td>
+
   <td>
     <span class="text-muted"><%= province.area&.name || "—" %></span>
   </td>
+
+  <%# ── 1444 Scenario ── %>
   <td class="text-center">
-    <span class="badge badge-<%= province.province_size %>">
-      <%= province.province_size&.humanize || "—" %>
+    <span class="badge badge-<%= province.province_size_1444 %>">
+      <%= province.province_size_1444&.humanize || "—" %>
     </span>
   </td>
   <td class="text-center">
     <%= realm_badge(province.owner_realm_1444) %>
   </td>
+
+  <%# ── 1618 Scenario ── %>
+  <td class="text-center">
+    <span class="badge badge-<%= province.province_size_1618 %>"
+          title="<%= 'Inherited from 1444' if province.province_size_1618 == province.province_size_1444 %>">
+      <%= province.province_size_1618&.humanize || "—" %>
+      <% if province.province_size_1618 != province.province_size_1444 %>
+        <i class="fa-solid fa-arrow-trend-up" style="font-size: 0.7rem; margin-left: 2px;" title="Changed in 1618"></i>
+      <% end %>
+    </span>
+  </td>
   <td class="text-center">
     <%= realm_badge(province.owner_realm_1618) %>
   </td>
+
   <td class="text-center">
-    <% if province.x && province.y %>
+    <% if province.verified_x && province.verified_y %>
       <%= link_to "#", class: "btn-action", title: "View on Map", onclick: "event.stopPropagation()" do %>
         <i class="fa-solid fa-map-location-dot"></i>
-        <% if province.verified? %>
-          <i class="fa-solid fa-check-circle text-success"></i>
-        <% end %>
+        <i class="fa-solid fa-check-circle text-success" title="Verified"></i>
       <% end %>
+    <% elsif province.ai_x && province.ai_y %>
+      <span class="text-muted" title="AI Estimated Coords Only"><i class="fa-solid fa-robot"></i></span>
     <% else %>
       <span class="text-muted">—</span>
     <% end %>
   </td>
+
   <td class="text-right">
     <div class="action-buttons" onclick="event.stopPropagation()">
       <%= link_to edit_admin_province_path(province), class: "btn-action", title: "Edit" do %>

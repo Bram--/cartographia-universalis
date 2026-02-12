@@ -75,4 +75,5 @@ gem "image_processing", "~> 1.14"
 
 gem "csv", "~> 3.3"
 
-gem "clip-rb", "~> 2.0"
+gem "informers", "~> 1.2"
+gem "ruby-vips", "~> 2.3"

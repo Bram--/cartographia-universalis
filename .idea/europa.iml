@@ -60,6 +60,7 @@
     <orderEntry type="library" scope="PROVIDED" name="i18n (v1.14.8, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="image_processing (v1.14.0, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="importmap-rails (v2.2.3, rbenv: ruby-3.4.2) [gem]" level="application" />
+    <orderEntry type="library" scope="PROVIDED" name="informers (v1.2.1, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="io-console (v0.8.2, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="irb (v1.16.0, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="jbuilder (v2.14.1, rbenv: ruby-3.4.2) [gem]" level="application" />
@@ -348,7 +349,14 @@
           </RakeTaskImpl>
           <RakeTaskImpl id="provinces">
             <subtasks>
+              <RakeTaskImpl description="Usage: rake provinces:crop_shields" fullCommand="provinces:crop_shields" id="crop_shields" />
               <RakeTaskImpl description="Usage: rake provinces:detect_ai_coords TOP=10 YEAR=1444 MODEL=gemini-2.0-flash" fullCommand="provinces:detect_ai_coords" id="detect_ai_coords" />
+              <RakeTaskImpl description="Usage: rake provinces:match_realms THRESHOLD=0.75" fullCommand="provinces:match_realms" id="match_realms" />
+            </subtasks>
+          </RakeTaskImpl>
+          <RakeTaskImpl id="realms">
+            <subtasks>
+              <RakeTaskImpl description="Usage: rake realms:generate_embeddings" fullCommand="realms:generate_embeddings" id="generate_embeddings" />
             </subtasks>
           </RakeTaskImpl>
           <RakeTaskImpl id="ruby_llm">

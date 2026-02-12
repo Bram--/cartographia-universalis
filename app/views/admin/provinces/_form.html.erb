@@ -29,6 +29,7 @@
                               { include_blank: "Select Area" }, class: "form-input" %>
     </div>
 
+    <%# ── 1444 Scenario Data ────────────────────────────────────────── %>
     <div class="form-group">
       <%= f.label :owner_realm_1444_id, "1444 Owner", class: "form-label" %>
       <%= f.select :owner_realm_1444_id,
@@ -39,6 +40,14 @@
     </div>
 
     <div class="form-group">
+      <%= f.label :province_size_1444, "1444 Size", class: "form-label" %>
+      <%= f.select :province_size_1444,
+                   Province.province_size_1444s.keys.map { |s| [s.humanize, s] },
+                   { include_blank: "Select Size" }, class: "form-input" %>
+    </div>
+
+    <%# ── 1618 Scenario Data ────────────────────────────────────────── %>
+    <div class="form-group">
       <%= f.label :owner_realm_1618_id, "1618 Owner", class: "form-label" %>
       <%= f.select :owner_realm_1618_id,
                    options_for_select(@realm_options, @province.owner_realm_1618_id),
@@ -47,13 +56,17 @@
                    data: { controller: "tom-select" } %>
     </div>
 
-    <div class="form-group">
-      <%= f.label :province_size, "Size", class: "form-label" %>
-      <%= f.select :province_size,
-                   Province.province_sizes.keys.map { |s| [s.humanize, s] },
-                   { include_blank: "Select Size" }, class: "form-input" %>
-    </div>
 
+    <div class="form-group">
+      <%= f.label :province_size_1618, "1618 Size", class: "form-label" %>
+      <%= f.select :province_size_1618,
+                   Province.province_size_1618s.keys.map { |s| [s.humanize, s] },
+                   { include_blank: "Inherit (#{@province.province_size_1444&.humanize || 'Default'})" },
+                   class: "form-input" %>
+      <p class="form-hint" style="font-size: 0.75rem; color: #777;">
+        Defaults to 1444 value if left blank.
+      </p>
+    </div>
 
     <div class="form-group" style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
       <label class="toggle-label" style="flex: 0 1 auto; white-space: nowrap;">
@@ -73,7 +86,7 @@
     </div>
   </div>
 
-  <%# ── Map Picker ──────────────────────────────────────────────────── %>
+  <%# ── Map Picker (Remains the same, but grouped below) ────────────── %>
   <%
     map_layers = [
       { url: asset_path('1444.jpg'), label: '1444' },
@@ -95,8 +108,6 @@
       map_picker_data[:map_picker_focus_y_value] = center_y
     end
 
-    # map_picker_data[:map_picker_ai_x_value] = @province.ai_x if @province.ai_x
-    # map_picker_data[:map_picker_ai_y_value] = @province.ai_y if @province.ai_y
     map_picker_data[:map_picker_verified_x_value] = @province.verified_x if @province.verified_x
     map_picker_data[:map_picker_verified_y_value] = @province.verified_y if @province.verified_y
   %>
@@ -131,9 +142,6 @@
         Current:
         <span data-map-picker-target="coordDisplay">(<%= @province.verified_x %>
           , <%= @province.verified_y %>)</span>
-      <% elsif @province.ai_x.present? %>
-        AI estimate
-        <span data-map-picker-target="coordDisplay"></span>
       <% else %>
         No coordinates set yet.
         <span data-map-picker-target="coordDisplay"></span>

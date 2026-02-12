@@ -15,8 +15,8 @@ export default class extends Controller {
         aiY:         Number,
         verifiedX:   Number,
         verifiedY:   Number,
-        focusX:      Number, // New: X coordinate to focus on (no marker)
-        focusY:      Number, // New: Y coordinate to focus on (no marker)
+        focusX:      Number,
+        focusY:      Number,
         mode:        { type: String, default: "point" },
         readonly:    { type: Boolean, default: false },
         maps:        Array,
@@ -216,7 +216,7 @@ export default class extends Controller {
             return
         }
 
-        // 3. NEW: If we have focus coordinates (e.g. from an Area center), zoom there
+        // 3. If we have focus coordinates (e.g. from an Area center), zoom there
         if (this.hasFocusXValue && this.hasFocusYValue) {
             const px = (this.focusXValue / 1000) * this.imageWidthValue
             const py = (this.focusYValue / 1000) * this.imageHeightValue
