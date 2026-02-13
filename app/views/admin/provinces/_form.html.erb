@@ -1,5 +1,7 @@
 <%# app/views/admin/provinces/_form.html.erb %>
 <%= form_with model: [:admin, @province], class: "province-form" do |f| %>
+  <%= hidden_field_tag :page, params[:page] %>
+
   <% if @province.errors.any? %>
     <div class="alert alert-error">
       <strong><%= pluralize(@province.errors.count, "error") %> prevented
@@ -17,71 +19,79 @@
     <%= f.submit class: "btn btn-gold" %>
   </div>
 
-  <div class="inline-form">
+  <div class="province-form">
+    <!-- Name -->
     <div class="form-group">
-      <%= f.label :name, class: "form-label" %>
-      <%= f.text_field :name, class: "form-input", required: true %>
+      <%= f.text_field :name, class: "form-input", placeholder: "Province Name", required: true %>
     </div>
 
+    <!-- Area -->
     <div class="form-group">
-      <%= f.label :area_id, "Area", class: "form-label" %>
       <%= f.collection_select :area_id, Area.order(:name), :id, :name,
-                              { include_blank: "Select Area" }, class: "form-input" %>
+                              { include_blank: "Select Area" },
+                              class: "form-input" %>
     </div>
 
-    <%# ── 1444 Scenario Data ────────────────────────────────────────── %>
-    <div class="form-group">
-      <%= f.label :owner_realm_1444_id, "1444 Owner", class: "form-label" %>
-      <%= f.select :owner_realm_1444_id,
-                   options_for_select(@realm_options, @province.owner_realm_1444_id),
-                   { include_blank: "None" },
-                   class: "form-input-no-border",
-                   data: { controller: "tom-select" } %>
+    <!-- 1444 & 1618 Side by Side -->
+    <div class="scenario-row">
+      <%# ── 1444 Scenario ────────────────────────────────────────── %>
+      <div class="scenario-card scenario-1444">
+        <span class="scenario-label">1444</span>
+        <div class="scenario-fields">
+          <%= f.select :owner_realm_1444_id,
+                       options_for_select(@realm_options, @province.owner_realm_1444_id),
+                       { include_blank: "Owner" },
+                       class: "",
+                       data: { controller: "tom-select" } %>
+
+          <div class="size-toggle" data-controller="size-toggle">
+            <%= f.hidden_field :province_size_1444, data: { size_toggle_target: "input" } %>
+            <button type="button" class="size-btn" data-value="none" data-size-toggle-target="button" data-action="click->size-toggle#select">None</button>
+            <button type="button" class="size-btn" data-value="small" data-size-toggle-target="button" data-action="click->size-toggle#select">Small</button>
+            <button type="button" class="size-btn" data-value="large" data-size-toggle-target="button" data-action="click->size-toggle#select">Large</button>
+          </div>
+
+        </div>
+      </div>
+
+      <%# ── 1618 Scenario ────────────────────────────────────────── %>
+      <div class="scenario-card scenario-1618">
+        <span class="scenario-label">1618</span>
+        <div class="scenario-fields">
+          <%= f.select :owner_realm_1618_id,
+                       options_for_select(@realm_options, @province.owner_realm_1618_id),
+                       { include_blank: "Owner" },
+                       class: "",
+                       data: { controller: "tom-select" } %>
+          <div class="size-toggle" data-controller="size-toggle">
+            <%= f.hidden_field :province_size_1618, data: { size_toggle_target: "input" } %>
+            <button type="button" class="size-btn" data-value="none" data-size-toggle-target="button" data-action="click->size-toggle#select">None</button>
+            <button type="button" class="size-btn" data-value="small" data-size-toggle-target="button" data-action="click->size-toggle#select">Small</button>
+            <button type="button" class="size-btn" data-value="large" data-size-toggle-target="button" data-action="click->size-toggle#select">Large</button>
+          </div>
+        </div>
+        <p class="form-hint">Defaults to 1444 value if left blank.</p>
+      </div>
     </div>
 
-    <div class="form-group">
-      <%= f.label :province_size_1444, "1444 Size", class: "form-label" %>
-      <%= f.select :province_size_1444,
-                   Province.province_size_1444s.keys.map { |s| [s.humanize, s] },
-                   { include_blank: "Select Size" }, class: "form-input" %>
-    </div>
-
-    <%# ── 1618 Scenario Data ────────────────────────────────────────── %>
-    <div class="form-group">
-      <%= f.label :owner_realm_1618_id, "1618 Owner", class: "form-label" %>
-      <%= f.select :owner_realm_1618_id,
-                   options_for_select(@realm_options, @province.owner_realm_1618_id),
-                   { include_blank: "None" },
-                   class: "form-input-no-border",
-                   data: { controller: "tom-select" } %>
-    </div>
-
-
-    <div class="form-group">
-      <%= f.label :province_size_1618, "1618 Size", class: "form-label" %>
-      <%= f.select :province_size_1618,
-                   Province.province_size_1618s.keys.map { |s| [s.humanize, s] },
-                   { include_blank: "Inherit (#{@province.province_size_1444&.humanize || 'Default'})" },
-                   class: "form-input" %>
-      <p class="form-hint" style="font-size: 0.75rem; color: #777;">
-        Defaults to 1444 value if left blank.
-      </p>
-    </div>
-
-    <div class="form-group" style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
-      <label class="toggle-label" style="flex: 0 1 auto; white-space: nowrap;">
-        <%= f.check_box :has_port, class: "toggle-input" %>
-        <span class="toggle-text">Port</span>
+    <!-- Toggle Switches -->
+    <div class="toggles-row">
+      <label class="toggle">
+        <%= f.check_box :has_port, class: "toggle-checkbox" %>
+        <span class="toggle-switch"></span>
+        <span class="toggle-label">Port</span>
       </label>
 
-      <label class="toggle-label" title="Gold producing province" style="flex: 0 1 auto; white-space: nowrap;">
-        <%= f.check_box :is_gold_province, class: "toggle-input" %>
-        <span class="toggle-text">Gold Province</span>
+      <label class="toggle" title="Gold producing province">
+        <%= f.check_box :is_gold_province, class: "toggle-checkbox" %>
+        <span class="toggle-switch toggle-switch--gold"></span>
+        <span class="toggle-label">Gold Province</span>
       </label>
 
-      <label class="toggle-label" title="Island or archipelago" style="flex: 0 1 auto; white-space: nowrap;">
-        <%= f.check_box :is_island_province, class: "toggle-input" %>
-        <span class="toggle-text">Island</span>
+      <label class="toggle" title="Island or archipelago">
+        <%= f.check_box :is_island_province, class: "toggle-checkbox" %>
+        <span class="toggle-switch toggle-switch--cyan"></span>
+        <span class="toggle-label">Island</span>
       </label>
     </div>
   </div>

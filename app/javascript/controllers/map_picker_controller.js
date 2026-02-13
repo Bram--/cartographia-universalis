@@ -212,7 +212,7 @@ export default class extends Controller {
         const coords = this._resolvedCoords()
         if (coords) {
             const latLng = this.map.unproject([coords.x, coords.y], 0)
-            this.map.setView(latLng, -1)
+            this.map.setView(latLng, 0)
             return
         }
 
@@ -221,7 +221,7 @@ export default class extends Controller {
             const px = (this.focusXValue / 1000) * this.imageWidthValue
             const py = (this.focusYValue / 1000) * this.imageHeightValue
             const latLng = this.map.unproject([px, py], 0)
-            this.map.setView(latLng, -1)
+            this.map.setView(latLng, 0)
             return
         }
 

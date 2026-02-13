@@ -30,7 +30,7 @@ namespace :provinces do
     puts "-" * 60
 
     success_count = 0
-    error_count   = 0
+    error_count = 0
 
     provinces.find_each do |province|
       safe_name = province.name.parameterize
@@ -45,16 +45,18 @@ namespace :provinces do
           crop_height_1444 = 100
         end
 
-        x_1444 = province.verified_x - (crop_width_1444 / 2)
-        y_1444 = province.verified_y - crop_height_1444
+        unless province.size_1444_none? or File.exist?(output_dir_1444.join("#{safe_name}.jpg").to_s)
+          x_1444 = province.verified_x - (crop_width_1444 / 2)
+          y_1444 = province.verified_y - crop_height_1444
 
-        crop_image(
-          source_path: source_1444,
-          dest_path: output_dir_1444.join("#{safe_name}.jpg").to_s,
-          x: x_1444, y: y_1444,
-          width: crop_width_1444, height: crop_height_1444,
-          img_width: image_1444.width, img_height: image_1444.height
-        )
+          crop_image(
+            source_path: source_1444,
+            dest_path: output_dir_1444.join("#{safe_name}.jpg").to_s,
+            x: x_1444, y: y_1444,
+            width: crop_width_1444, height: crop_height_1444,
+            img_width: image_1444.width, img_height: image_1444.height
+          )
+        end
 
         # Crop from 1618 map
         if province.size_1618_small?
@@ -65,18 +67,20 @@ namespace :provinces do
           crop_height_1618 = 100
         end
 
-        x_1618 = province.verified_x - (crop_width_1618 / 2)
-        y_1618 = province.verified_y - crop_height_1618
+        unless province.size_1444_none? or File.exist?(output_dir_1618.join("#{safe_name}.jpg").to_s)
+          x_1618 = province.verified_x - (crop_width_1618 / 2)
+          y_1618 = province.verified_y - crop_height_1618
 
-        crop_image(
-          source_path: source_1618,
-          dest_path: output_dir_1618.join("#{safe_name}.jpg").to_s,
-          x: x_1618, y: y_1618,
-          width: crop_width_1618, height: crop_height_1618,
-          img_width: image_1618.width, img_height: image_1618.height
-        )
-
+          crop_image(
+            source_path: source_1618,
+            dest_path: output_dir_1618.join("#{safe_name}.jpg").to_s,
+            x: x_1618, y: y_1618,
+            width: crop_width_1618, height: crop_height_1618,
+            img_width: image_1618.width, img_height: image_1618.height
+          )
+        end
         puts "✅ #{province.name} (1444: #{crop_width_1444}x#{crop_height_1444}, 1618: #{crop_width_1618}x#{crop_height_1618})"
+
         success_count += 1
       rescue => e
         puts "❌ #{province.name} – #{e.message}"

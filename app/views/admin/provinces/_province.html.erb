@@ -1,4 +1,4 @@
-<tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_province_path(province) %>')" style="cursor: pointer;">
+<tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_province_path(province, page: params[:page]) %>')" style="cursor: pointer;">
   <td>
     <div class="province-name">
       <%= province.name %>
@@ -18,29 +18,9 @@
     <span class="text-muted"><%= province.area&.name || "—" %></span>
   </td>
 
-  <%# ── 1444 Scenario ── %>
-  <td class="text-center">
-    <span class="badge badge-<%= province.province_size_1444 %>">
-      <%= province.province_size_1444&.humanize || "—" %>
-    </span>
-  </td>
-  <td class="text-center">
-    <%= realm_badge(province.owner_realm_1444) %>
-  </td>
+  <td class="text-center"><%= render_realm_owner(province.owner_realm_1444, province.province_size_1444) %></td>
 
-  <%# ── 1618 Scenario ── %>
-  <td class="text-center">
-    <span class="badge badge-<%= province.province_size_1618 %>"
-          title="<%= 'Inherited from 1444' if province.province_size_1618 == province.province_size_1444 %>">
-      <%= province.province_size_1618&.humanize || "—" %>
-      <% if province.province_size_1618 != province.province_size_1444 %>
-        <i class="fa-solid fa-arrow-trend-up" style="font-size: 0.7rem; margin-left: 2px;" title="Changed in 1618"></i>
-      <% end %>
-    </span>
-  </td>
-  <td class="text-center">
-    <%= realm_badge(province.owner_realm_1618) %>
-  </td>
+  <td class="text-center"><%= render_realm_owner(province.owner_realm_1618, province.province_size_1618) %></td>
 
   <td class="text-center">
     <% if province.verified_x && province.verified_y %>
@@ -57,10 +37,10 @@
 
   <td class="text-right">
     <div class="action-buttons" onclick="event.stopPropagation()">
-      <%= link_to edit_admin_province_path(province), class: "btn-action", title: "Edit" do %>
+      <%= link_to edit_admin_province_path(province, page: params[:page]), class: "btn-action", title: "Edit" do %>
         <i class="fa-solid fa-pen"></i>
       <% end %>
-      <%= button_to admin_province_path(province), method: :delete, class: "btn-action btn-action-danger", title: "Delete", data: { turbo_confirm: "Delete #{province.name}?" } do %>
+      <%= button_to admin_province_path(province, page: params[:page]), method: :delete, class: "btn-action btn-action-danger", title: "Delete", data: { turbo_confirm: "Delete #{province.name}?" } do %>
         <i class="fa-solid fa-trash"></i>
       <% end %>
     </div>

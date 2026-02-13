@@ -4,7 +4,7 @@ namespace :provinces do
   task match_realms: :environment do
     require "informers"
 
-    threshold = ENV.fetch("THRESHOLD", "0.85").to_f
+    threshold = ENV.fetch("THRESHOLD", "0.82").to_f
     province_name = ENV["PROVINCE_NAME"]
 
     extractor = Informers.pipeline("image-feature-extraction", "Xenova/dinov2-base")

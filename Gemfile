@@ -77,3 +77,5 @@ gem "csv", "~> 3.3"
 
 gem "informers", "~> 1.2"
 gem "ruby-vips", "~> 2.3"
+
+gem "prawn", "~> 2.4"

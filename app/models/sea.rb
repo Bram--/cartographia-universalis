@@ -1,4 +1,3 @@
-# app/models/sea.rb
 class Sea < ApplicationRecord
   validates :name, presence: true, uniqueness: true
   validates :trade_protection_slots, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }

@@ -23,28 +23,19 @@ class Admin::ProvincesController < Admin::BaseController
 
   def new
     @province = Province.new(area_id: params.dig(:province, :area_id))
+    @realm_options = realm_options
   end
 
   def edit
-    @realm_options = Rails.cache.fetch("admin/realm_options_v1", expires_in: 12.hours) do
-      Realm.order(:name)
-      .with_attached_shield_image
-      .includes(shield_image_attachment: { blob: :variant_records })
-      .map do |r|
-        [
-          r.name,
-          r.id,
-          { data: { shield: helpers.realm_shield_base64(r, :thumb), } }
-        ]
-      end
-    end
+    @realm_options = realm_options
   end
 
   def create
     @province = Province.new(province_params)
     if @province.save
-      redirect_to admin_provinces_path, notice: "Province created successfully."
+      redirect_to admin_provinces_path(page: params[:page]), notice: "Province created successfully."
     else
+      @realm_options = realm_options
       render :new, status: :unprocessable_entity
     end
   end
@@ -60,8 +51,9 @@ class Admin::ProvincesController < Admin::BaseController
     end
 
     if @province.save
-      redirect_to admin_provinces_path, notice: "Province updated."
+      redirect_to admin_provinces_path(page: params[:page]), notice: "Province updated."
     else
+      @realm_options = realm_options
       render :edit, status: :unprocessable_entity
     end
   end
@@ -83,5 +75,20 @@ class Admin::ProvincesController < Admin::BaseController
       :has_port, :verified_x, :verified_y, :owner_realm_1444_id,
       :owner_realm_1618_id, :is_island_province, :is_gold_province
     ])
+  end
+
+  def realm_options
+    Rails.cache.fetch("admin/realm_options_v1", expires_in: 12.hours) do
+      Realm.order(:name)
+      .with_attached_shield_image
+      .includes(shield_image_attachment: { blob: :variant_records })
+      .map do |realm|
+        [
+          realm.name,
+          realm.id,
+          { data: { shield: helpers.realm_shield_base64(realm, :thumb), } }
+        ]
+      end
+    end
   end
 end

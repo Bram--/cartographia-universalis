@@ -12,7 +12,7 @@
       <%= Province.count %> / <%= Area.sum(:estimated_provinces) %>
     </span>
   </h1>
-  <%= link_to new_admin_province_path, class: "btn btn-gold" do %>
+  <%= link_to new_admin_province_path(page: params[:page]), class: "btn btn-gold" do %>
     <i class="fa-solid fa-plus"></i>
     Add Province
   <% end %>
@@ -21,7 +21,7 @@
 <!-- Filters -->
 <div class="card filters-card">
   <div class="card-body">
-    <%= form_with url: admin_provinces_path, method: :get, class: "filters-form", data: { turbo_frame: "_top" } do |f| %>
+    <%= form_with url: admin_provinces_path(page: params[:page]), method: :get, class: "filters-form", data: { turbo_frame: "_top" } do |f| %>
       <div class="filter-group">
         <label class="form-label">Search</label>
         <%= f.search_field :search, value: params[:search], class: "form-input", placeholder: "Province name..." %>

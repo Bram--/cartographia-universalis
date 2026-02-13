@@ -16,7 +16,7 @@ namespace :provinces do
 
     puts "Computing realm histograms..."
     realm_histograms = realms.map do |realm|
-      tempfile = Tempfile.new(["shield_", ".png"])
+      tempfile = Tempfile.new([ "shield_", ".png" ])
       tempfile.binmode
       tempfile.write(realm.shield_image.download)
       tempfile.close
@@ -77,7 +77,7 @@ def compute_color_histogram(image_path, bins: 8)
 
   # Ensure RGB
   if image.bands == 4
-    image = image.flatten(background: [255, 255, 255])
+    image = image.flatten(background: [ 255, 255, 255 ])
   elsif image.bands == 1
     image = image.colourspace(:srgb)
   end
@@ -93,9 +93,9 @@ def compute_color_histogram(image_path, bins: 8)
 
   pixels.each_slice(3) do |r, g, b|
     next unless r && g && b
-    r_bin = [r / bin_size, bins - 1].min
-    g_bin = [g / bin_size, bins - 1].min
-    b_bin = [b / bin_size, bins - 1].min
+    r_bin = [ r / bin_size, bins - 1 ].min
+    g_bin = [ g / bin_size, bins - 1 ].min
+    b_bin = [ b / bin_size, bins - 1 ].min
     index = r_bin * bins * bins + g_bin * bins + b_bin
     histogram[index] += 1
   end
@@ -107,5 +107,5 @@ end
 
 def histogram_similarity(h1, h2)
   # Histogram intersection (higher = more similar)
-  h1.zip(h2).sum { |a, b| [a, b].min }
+  h1.zip(h2).sum { |a, b| [ a, b ].min }
 end
