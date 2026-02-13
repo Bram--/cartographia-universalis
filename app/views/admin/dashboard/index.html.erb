@@ -1,2 +1,151 @@
-<h1>Admin::Dashboard#index</h1>
-<p>Find me in app/views/admin/dashboard/index.html.erb</p>
+<div class="page-header">
+  <div class="header-group">
+    <h1 class="page-title">Imperial Statistics</h1>
+    <div class="breadcrumb">
+      <%= link_to "Admin", admin_root_path %> / <span>World Dashboard</span>
+    </div>
+  </div>
+
+  <div class="top-bar-actions">
+    <div class="card" style="padding: 0.5rem 1rem; text-align: center; background: var(--cu-navy); border-color: var(--cu-gold);">
+      <span style="font-size: 0.65rem; text-transform: uppercase; color: var(--cu-gold); font-weight: 700; display: block; margin-bottom: 2px;">Religious Stability</span>
+      <span style="font-family: var(--font-display); font-size: 1.25rem; color: var(--cu-parchment);"><%= @stability %>%</span>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+
+  <!-- 1. Expansionism Leaderboard -->
+  <section class="card">
+    <div class="card-header" style="background: var(--cu-parchment); color: var(--cu-navy-dark);">
+      Expansionism Leaderboard
+    </div>
+    <div class="card-body">
+      <div class="table-wrapper">
+        <table class="table-compact">
+          <thead>
+          <tr>
+            <th>Realm</th>
+            <th class="text-right">Net Growth</th>
+          </tr>
+          </thead>
+          <tbody>
+          <% @expansion_leaderboard.each do |row| %>
+            <tr class="clickable-row">
+              <td class="province-name"><%= row['name'] %></td>
+              <td class="text-right">
+                <span class="badge badge-success">+<%= row['net_growth'] %></span>
+              </td>
+            </tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. The Great Shift (Vanished & Rising) -->
+  <section class="card">
+    <div class="card-header" style="background: var(--cu-terracotta); color: white;">
+      The Great Shift (1444 — 1618)
+    </div>
+    <div class="card-body">
+      <div class="form-group">
+        <label class="scenario-label" style="color: var(--cu-crimson);">Vanished Nations</label>
+        <div class="tag-cloud" style="display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 5px;">
+          <% @vanished.each do |name| %>
+            <span class="badge" style="background: var(--cu-parchment); border: 1px solid var(--cu-crimson); color: var(--cu-crimson);"><%= name %></span>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 1.5rem;">
+        <label class="scenario-label" style="color: var(--cu-sage-dark);">Rising Powers</label>
+        <div class="tag-cloud" style="display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 5px;">
+          <% @rising_stars.each do |name| %>
+            <span class="badge" style="background: var(--cu-navy); color: var(--cu-parchment);"><%= name %></span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Economic Outlook -->
+  <section class="card">
+    <div class="card-header" style="background: var(--cu-gold); color: var(--cu-navy-dark);">
+      Economic & Development
+    </div>
+    <div class="card-body">
+      <div class="scenario-row" style="margin-bottom: 1.5rem;">
+        <div class="scenario-card scenario-1444" style="text-align: center;">
+          <span class="scenario-label">Total World Dev Growth</span>
+          <div style="font-family: var(--font-display); font-size: 1.5rem; color: var(--cu-sage-dark);">+<%= @global_growth %></div>
+        </div>
+        <div class="scenario-card scenario-1618" style="text-align: center;">
+          <span class="scenario-label">Provinces Razed</span>
+          <div style="font-family: var(--font-display); font-size: 1.5rem; color: var(--cu-crimson);"><%= @razed_count %></div>
+        </div>
+      </div>
+
+      <h3 class="scenario-label" style="color: var(--cu-navy); border-bottom: 1px solid var(--cu-parchment-dark); padding-bottom: 4px;">Gold Monopolies</h3>
+      <table class="table-compact">
+        <% @gold_leaders.each do |name, count| %>
+          <tr>
+            <td><%= name %></td>
+            <td class="text-right text-gold"><strong><%= count %> Nodes</strong></td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. Trade Security (Maritime Power) -->
+  <section class="card" style="grid-column: span 2;">
+    <div class="card-header" style="background: var(--cu-navy); color: var(--cu-parchment);">
+      Trade Node Security & Maritime Defense
+    </div>
+    <div class="card-body">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+          <tr>
+            <th>Trade Node</th>
+            <th>Protected By</th>
+            <th class="text-right">Maritime Slots</th>
+          </tr>
+          </thead>
+          <tbody>
+          <% @trade_security.each do |row| %>
+            <tr class="clickable-row">
+              <td class="font-display" style="font-family: var(--font-display);"><%= row['trade_node'] %></td>
+              <td class="text-muted"><%= row['protected_by_sea'] %></td>
+              <td class="text-right">
+                <span class="badge badge-maritime"><%= row['trade_protection_slots'] %> Slots</span>
+              </td>
+            </tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Safe Zones (The "Quiet" Areas) -->
+  <section class="card">
+    <div class="card-header" style="background: var(--cu-royal-purple); color: white;">
+      Safe Zones
+    </div>
+    <div class="card-body">
+      <p class="form-hint" style="margin-bottom: 1rem;">Areas with no accessible ports or gold deposits.</p>
+      <div style="max-height: 250px; overflow-y: auto; background: var(--cu-parchment-light); padding: 0.5rem; border-radius: 4px; border: 1px inset var(--cu-parchment-dark);">
+        <ul class="scroll-list" style="list-style: none; font-size: 0.85rem;">
+          <% @safe_zones.each do |name| %>
+            <li style="padding: 0.3rem 0; border-bottom: 1px dotted var(--cu-parchment-dark); color: var(--cu-ink-muted);"><%= name %></li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>

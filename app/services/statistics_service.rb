@@ -40,7 +40,7 @@ class StatisticsService
     def island_concentration
       sql = <<-SQL
         SELECT r.name, 
-               ROUND(AVG(is_island_province::int) * 100, 2) as island_ratio
+               ROUND(AVG(is_island_province) * 100, 2) as island_ratio
         FROM provinces p
         JOIN realms r ON p.owner_realm_1618_id = r.id
         GROUP BY r.name

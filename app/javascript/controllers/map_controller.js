@@ -365,9 +365,6 @@ export default class extends Controller {
         // 2. Use the live eraValue
         const era = this.eraValue
 
-        const SIZE = 50
-        const HALF = SIZE / 2
-
         for (const p of this.mapData.provinces) {
             if (p.x == null || p.y == null) continue
 
@@ -378,8 +375,16 @@ export default class extends Controller {
             const fill = p.is_gold_province ? "#eab308" : base
             const border = p.has_port ? "#22d3ee" : "rgba(0,0,0,0.25)"
 
-            const sw = this._pixelToLatLng(p.x - HALF, p.y)
-            const ne = this._pixelToLatLng(p.x + HALF, p.y - SIZE)
+
+            // 1. Determine the size level (1 or 2) based on the era
+            const eraSizeLevel = (era === 1618) ? p.size_1618 : p.size_1444;
+            console.log("Size for " + era + " > " + eraSizeLevel)
+            const width = (eraSizeLevel === "large") ? 75 : 60;
+            const height = (eraSizeLevel === "large") ? 90 : 70;
+            const HALF_W = width / 2;
+
+            const sw = this._pixelToLatLng(p.x - HALF_W, p.y);
+            const ne = this._pixelToLatLng(p.x + HALF_W, p.y - height);
 
             const rect = L.rectangle([sw, ne], {
                 fillColor: fill,
@@ -412,6 +417,7 @@ export default class extends Controller {
     _popProvince(p, era) {
         // Force double check of owner based on the era passed in
         const owner = (parseInt(era, 10) === 1618) ? p.owner_1618 : p.owner_1444
+        const size = (parseInt(era, 10) === 1618) ? p.size_1618 : p.size_1444
         const shield = owner ? this.realmShields[owner.id] : null
 
         const tags = []
@@ -426,7 +432,7 @@ export default class extends Controller {
           <div class="card-sub pt-owner">${owner ? this._esc(owner.name) : "Uncolonized"}</div>
           <div class="pt-meta">
             <span>${this._esc(p.area?.name || "—")}</span>
-            <span>Size ${p.province_size}</span>
+            <span>Size ${size === "large" ? "Large" : "Small"}</span>
           </div>
           ${tags.length ? `<div class="pt-tags">${tags.join("")}</div>` : ""}
         </div>
