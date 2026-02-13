@@ -302,7 +302,7 @@ export default class extends Controller {
     </div>
     <div class="area-rows">
       <div class="area-row">${dot}<span>${this._esc(r?.name || "Unknown")}</span><span class="card-muted">${this._esc(r?.group || "—")}</span></div>
-      <div class="area-row"><span class="card-muted">Est. Provinces:</span><span>${a.estimated_provinces}</span></div>
+      <div class="area-row"><span class="card-muted">Provinces:</span><span>${a.provinces}</span></div>
     </div>
   </div>`
     }
@@ -387,9 +387,8 @@ export default class extends Controller {
             const ne = this._pixelToLatLng(p.x + HALF_W, p.y - height);
 
             const rect = L.rectangle([sw, ne], {
-                fillColor: fill,
-                fillOpacity: 0.75,
-                color: border,
+                stroke: 0,
+                fillOpacity: 0,
                 weight: p.has_port ? 2.5 : 1,
             })
 

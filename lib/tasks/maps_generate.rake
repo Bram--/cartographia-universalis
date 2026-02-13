@@ -47,7 +47,7 @@ namespace :maps do
     MiniMagick.convert do |cmd|
       cmd << cropped_path.to_s
       cmd.fill "none"
-      cmd.stroke "rgba(255,255,255,0.6)"
+      cmd.stroke "rgba(50,50,50,0.9)"
       cmd.strokewidth 2
       (0..cols).each { |i| x = i * cell_size; cmd.draw "line #{x},0 #{x},#{orig_height}" }
       (0..rows).each { |i| y = i * cell_size; cmd.draw "line 0,#{y} #{target_width},#{y}" }

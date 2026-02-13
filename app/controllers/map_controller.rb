@@ -29,12 +29,12 @@ class MapController < ApplicationController
 
   # ── Areas ─────────────────────────────────────────
   def serialize_areas
-    Area.includes(:religion_1444, :religion_1618).map do |a|
+    Area.includes(:religion_1444, :religion_1618, :provinces).map do |a|
       {
         id:                  a.id,
         name:                a.name,
         polygon_coordinates: a.polygon_coordinates,
-        estimated_provinces: a.estimated_provinces,
+        provinces:           a.provinces.size,
         is_electoral_area:   a.is_electoral_area,
         religion_1444:       serialize_religion(a.religion_1444),
         religion_1618:       serialize_religion(a.religion_1618)
