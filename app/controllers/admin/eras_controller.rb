@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class Admin::ErasController < Admin::BaseController
   def index
   end

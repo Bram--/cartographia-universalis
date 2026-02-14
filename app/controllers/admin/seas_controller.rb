@@ -1,4 +1,5 @@
-# app/controllers/admin/seas_controller.rb
+# frozen_string_literal: true
+
 class Admin::SeasController < Admin::BaseController
   def index
     @seas = Sea.order(:name).page(params[:page]).per(25)

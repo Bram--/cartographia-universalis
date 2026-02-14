@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class Admin::ProblemReportsController < Admin::BaseController
   def index
     @problem_reports = ProblemReport.unresolved.order(created_at: :desc)

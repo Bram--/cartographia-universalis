@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class Area < ApplicationRecord
   # polygon_coordinates stores array of [x, y] pairs
   # Coordinates are normalized to 0-1000 range and should be scaled to actual map dimensions

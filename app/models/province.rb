@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class Province < ApplicationRecord
   attribute :province_size_1444, :integer, default: 0
   attribute :province_size_1618, :integer, default: 0

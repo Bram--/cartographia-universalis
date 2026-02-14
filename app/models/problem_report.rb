@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class ProblemReport < ApplicationRecord
   TYPES = ["Realm", "Province", "Sea", "Trade Node", "Area", "Other"].freeze
 

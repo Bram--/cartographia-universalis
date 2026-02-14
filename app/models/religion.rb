@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class Religion < ApplicationRecord
   # --- UI / Icons ---
   has_one_attached :icon_image do |attachable|

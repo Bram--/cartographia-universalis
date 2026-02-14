@@ -1,4 +1,5 @@
-# app/controllers/admin/religions_controller.rb
+# frozen_string_literal: true
+
 class Admin::ReligionsController < Admin::BaseController
   before_action :set_religion, only: [:show, :edit, :update, :destroy]
 

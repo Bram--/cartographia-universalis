@@ -1,4 +1,5 @@
-# app/controllers/admin/provinces_controller.rb
+# frozen_string_literal: true
+
 class Admin::ProvincesController < Admin::BaseController
   before_action :set_province, only: [:show, :edit, :update, :destroy]
 

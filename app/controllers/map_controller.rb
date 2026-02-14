@@ -29,7 +29,6 @@ class MapController < ApplicationController
 
   # ── Seas ──────────────────────────────────────────
   def serialize_seas
-    # Use .find_each or just .all if the dataset is medium-sized
     Sea.all.map do |s|
       {
         id:   s.id,
@@ -43,7 +42,6 @@ class MapController < ApplicationController
 
   # ── Areas ─────────────────────────────────────────
   def serialize_areas
-    # Ensure includes are optimized for Rails 8's strict loading if applicable
     Area.includes(:religion_1444, :religion_1618, :provinces).find_each.map do |a|
       {
         id:                  a.id,

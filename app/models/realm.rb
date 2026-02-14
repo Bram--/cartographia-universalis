@@ -1,4 +1,5 @@
-# app/models/realm.rb
+# frozen_string_literal: true
+
 class Realm < ApplicationRecord
   TAX_RATES = { "small" => 1, "large" => 2 }.freeze
 

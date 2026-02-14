@@ -1,4 +1,5 @@
-# app/controllers/admin/areas_controller.rb
+# frozen_string_literal: true
+
 class Admin::AreasController < Admin::BaseController
   before_action :set_area, only: [:show, :edit, :update, :destroy]
 

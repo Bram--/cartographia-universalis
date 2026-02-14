@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class Admin::SessionsController < Admin::BaseController
   skip_before_action :require_login, only: [:new, :create]
   layout 'admin'

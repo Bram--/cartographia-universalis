@@ -1,4 +1,5 @@
-# app/controllers/admin/trade_nodes_controller.rb
+# frozen_string_literal: true
+
 class Admin::TradeNodesController < Admin::BaseController
   before_action :set_trade_node, only: [:edit, :update, :destroy]
 

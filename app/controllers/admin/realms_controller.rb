@@ -1,4 +1,5 @@
-# app/controllers/admin/realms_controller.rb
+# frozen_string_literal: true
+
 class Admin::RealmsController < Admin::BaseController
   before_action :set_realm, only: [:show, :edit, :update, :destroy]
 
