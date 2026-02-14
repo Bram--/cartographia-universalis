@@ -1,0 +1,12 @@
+<%# Use a unique string ID instead of dom_id %>
+<div id="toast_<%= SecureRandom.hex(4) %>"
+     class="fixed top-4 right-4 z-[10002] animate-in fade-in slide-in-from-top-4 duration-300"
+     data-controller="toast"
+     data-action="animationend->toast#remove">
+  <div class="bg-background border border-text-primary px-6 py-3 shadow-2xl flex items-center gap-3">
+    <div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+    <span class="text-xs font-bold uppercase tracking-widest text-text-primary">
+      <%= message %>
+    </span>
+  </div>
+</div>

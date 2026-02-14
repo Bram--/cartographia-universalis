@@ -84,6 +84,11 @@
           <% end %></li>
 
         <li class="nav-section">Data</li>
+
+        <li><%= link_to admin_problem_reports_path, class: "nav-link" do %>
+            <span class="font-europa">u</span>
+            <span>Problem reports (<%= ProblemReport.unresolved.count %>)</span>
+          <% end %></li>
       </ul>
     </nav>
 

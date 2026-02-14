@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_12_165229) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_14_223926) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -59,6 +59,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_12_165229) do
     t.index ["name"], name: "index_areas_on_name", unique: true
     t.index ["religion_1444_id"], name: "index_areas_on_religion_1444_id"
     t.index ["religion_1618_id"], name: "index_areas_on_religion_1618_id"
+  end
+
+  create_table "problem_reports", force: :cascade do |t|
+    t.string "reported_type"
+    t.string "era"
+    t.text "description"
+    t.datetime "resolved_at"
+    t.integer "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_problem_reports_on_user_id"
   end
 
   create_table "provinces", force: :cascade do |t|

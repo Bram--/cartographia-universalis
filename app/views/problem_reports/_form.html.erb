@@ -1,0 +1,38 @@
+<%# app/views/problem_reports/_form.html.erb %>
+<%= form_with model: report,
+              id: "problem_report_form",
+              class: "p-6 space-y-4",
+              data: {
+                report_problem_target: "form",
+                action: "turbo:submit-end->report-problem#success"
+              } do |f| %>
+
+  <% if report.errors.any? %>
+    <div class="p-3 bg-red-900/20 border border-red-500 text-red-500 text-[10px] font-bold uppercase">
+      <%= report.errors.full_messages.to_sentence %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :reported_type, "What is the issue with?", class: "block text-[10px] uppercase font-bold mb-2 opacity-70" %>
+    <%= f.select :reported_type, ["Realm", "Province", "Sea", "Trade Node", "Area", "Other"], {},
+                 class: "w-full bg-surface-subtle border border-text-primary p-2 text-sm outline-none focus:ring-1 focus:ring-text-primary" %>
+  </div>
+
+  <div>
+    <%= f.label :era, "Relevant Era", class: "block text-[10px] uppercase font-bold mb-2 opacity-70" %>
+    <%= f.select :era, [["1444 Era", 1444], ["1618 Era", 1618]], { selected: 1444 },
+                 class: "w-full bg-surface-subtle border border-text-primary p-2 text-sm outline-none" %>
+  </div>
+
+  <div>
+    <%= f.label :description, "Description", class: "block text-[10px] uppercase font-bold mb-2 opacity-70" %>
+    <%= f.text_area :description, rows: 4, placeholder: "Describe the issue...",
+                    class: "w-full bg-surface-subtle border border-text-primary p-2 text-sm outline-none focus:ring-1 focus:ring-text-primary" %>
+  </div>
+
+  <div class="flex justify-end gap-3 pt-2">
+    <button type="button" data-action="click->report-problem#close" class="px-4 py-2 text-xs font-bold uppercase opacity-50 hover:opacity-100">Cancel</button>
+    <%= f.submit "Submit Report", class: "px-6 py-2 bg-text-primary text-background text-xs font-bold uppercase cursor-pointer hover:opacity-90 transition-opacity" %>
+  </div>
+<% end %>

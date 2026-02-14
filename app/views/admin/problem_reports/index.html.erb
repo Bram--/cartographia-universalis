@@ -1,0 +1,36 @@
+<div class="admin-container">
+  <h1>Unresolved Problem Reports</h1>
+
+  <table>
+    <thead>
+    <tr>
+      <th>Type</th>
+      <th>Era</th>
+      <th>Description</th>
+      <th>Reported At</th>
+      <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <% @problem_reports.each do |report| %>
+      <tr>
+        <td><strong><%= report.reported_type %></strong></td>
+        <td><%= report.description %></td>
+        <td><%= report.era %></td>
+        <td><%= report.created_at.strftime("%B %d, %Y %H:%M") %></td>
+        <td>
+          <%= button_to "Mark as Resolved",
+                        admin_problem_report_path(report),
+                        method: :patch,
+                        class: "btn-resolve",
+                        data: { confirm: "Are you sure?" } %>
+        </td>
+      </tr>
+    <% end %>
+    </tbody>
+  </table>
+
+  <% if @problem_reports.empty? %>
+    <p>No active problems reported!</p>
+  <% end %>
+</div>
