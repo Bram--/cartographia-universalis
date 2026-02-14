@@ -142,6 +142,8 @@
     <orderEntry type="library" scope="PROVIDED" name="sshkit (v1.25.0, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="stimulus-rails (v1.3.4, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="stringio (v3.2.0, rbenv: ruby-3.4.2) [gem]" level="application" />
+    <orderEntry type="library" scope="PROVIDED" name="tailwindcss-rails (v4.4.0, rbenv: ruby-3.4.2) [gem]" level="application" />
+    <orderEntry type="library" scope="PROVIDED" name="tailwindcss-ruby (v4.1.18, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="thor (v1.5.0, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="thruster (v0.1.18, rbenv: ruby-3.4.2) [gem]" level="application" />
     <orderEntry type="library" scope="PROVIDED" name="timeout (v0.6.0, rbenv: ruby-3.4.2) [gem]" level="application" />
@@ -349,7 +351,7 @@
           </RakeTaskImpl>
           <RakeTaskImpl id="maps">
             <subtasks>
-              <RakeTaskImpl description="Usage: rake maps:generate_grid YEAR=1444" fullCommand="maps:generate" id="generate" />
+              <RakeTaskImpl description="Generate a grid overlay map and PDF lookup tables" fullCommand="maps:generate" id="generate" />
             </subtasks>
           </RakeTaskImpl>
           <RakeTaskImpl id="provinces">
@@ -404,6 +406,16 @@
                   <RakeTaskImpl description="Update the Stimulus manifest (will overwrite controllers/index.js)" fullCommand="stimulus:manifest:update" id="update" />
                 </subtasks>
               </RakeTaskImpl>
+            </subtasks>
+          </RakeTaskImpl>
+          <RakeTaskImpl id="tailwindcss">
+            <subtasks>
+              <RakeTaskImpl description="Build your Tailwind CSS" fullCommand="tailwindcss:build" id="build" />
+              <RakeTaskImpl description="Remove CSS builds" fullCommand="tailwindcss:clobber" id="clobber" />
+              <RakeTaskImpl description="Create Tailwind CSS entry point files for Rails Engines" fullCommand="tailwindcss:engines" id="engines" />
+              <RakeTaskImpl description="Install Tailwind CSS into the app" fullCommand="tailwindcss:install" id="install" />
+              <RakeTaskImpl description="Upgrade app from Tailwind CSS v3 to v4" fullCommand="tailwindcss:upgrade" id="upgrade" />
+              <RakeTaskImpl description="Watch and build your Tailwind CSS on file changes" fullCommand="tailwindcss:watch" id="watch" />
             </subtasks>
           </RakeTaskImpl>
           <RakeTaskImpl description="Run all tests in test folder except system ones" fullCommand="test" id="test" />
