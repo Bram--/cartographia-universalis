@@ -81,3 +81,5 @@ gem "ruby-vips", "~> 2.3"
 gem "prawn", "~> 2.4"
 
 gem "tailwindcss-rails", "~> 4.4"
+
+gem "rack-cors", "~> 3.0"

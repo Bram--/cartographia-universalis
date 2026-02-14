@@ -1,10 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title><%= content_for(:title) || "Europa" %></title>
+  <%# -- Standard SEO -- %>
+  <title><%= content_for(:title) ? "#{yield(:title)} | EU: Price of Power Map" : "Cartographia Universalis | Europa Universalis: The Price of Power | Board Law" %></title>
+  <meta name="description" content="The definitive interactive map for the Europa Universalis: The Price of Power board game. Search and explore realms, areas, trade nodes, seas, and provinces. Powered by Board Law.">
+  <meta name="keywords" content="Europa Universalis board game, Price of Power map, interactive board game map, Aegir Games, strategy game tool, trade nodes, board game provinces">
+  <link rel="canonical" href="https://universalis.board-law.com<%= request.path %>">
+  <meta name="robots" content="index, follow">
+
+  <%# -- Mobile & App Styling -- %>
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1a1a1a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EU Map">
+
+  <%# -- Open Graph / Facebook / Discord -- %>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://universalis.board-law.com/">
+  <meta property="og:title" content="Cartographia Universalis - Europa Universalis The Price of Power - Interactive Map">
+  <meta property="og:description" content="Find any realm, province, or trade node instantly. The ultimate digital companion for EU: The Price of Power tabletop players.">
+  <meta property="og:image" content="<%= asset_url('logo.png') %>">
+
+  <%# -- Twitter -- %>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:domain" content="board-law.com">
+  <meta name="twitter:url" content="https://universalis.board-law.com/">
+  <meta name="twitter:title" content="Interactive Map: Europa Universalis (Board Game)">
+  <meta name="twitter:description" content="Searchable and printable maps for EU: The Price of Power. Strategy gaming tools by Board Law.">
+  <meta name="twitter:image" content="<%= asset_url('logo.png') %>">
+
+  <%# -- Structured Data (JSON-LD) -- %>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "EU: The Price of Power Interactive Map",
+      "url": "https://universalis.board-law.com",
+      "genre": "Strategy Board Game Tool",
+      "applicationCategory": "ReferenceApplication",
+      "operatingSystem": "Web",
+      "author": {
+        "@type": "Organization",
+        "name": "Board Law",
+        "url": "https://board-law.com"
+      },
+      "description": "Interactive, searchable map tool for the Europa Universalis: The Price of Power board game, featuring detailed province and trade node data."
+    }
+
+  </script>
+
+  <%# -- Existing Scripts & Analytics -- %>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-N9C3W1W312"></script>
+  <script>
+      window.dataLayer = window.dataLayer || [];
+
+      function gtag() {
+          dataLayer.push(arguments);
+      }
+
+      gtag('js', new Date());
+      gtag('config', 'G-N9C3W1W312');
+  </script>
+
   <style>
       @font-face {
           font-family: 'europa';
@@ -65,9 +123,6 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon.png">
   <link rel="preload" as="image" href="<%= asset_path("logo.png") %>" fetchpriority="high">
-
-  <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-  <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
   <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>

@@ -645,16 +645,16 @@ export default class extends Controller {
             </div>
             <div class="mt-1.5 flex flex-col gap-0.5">
                 <div class="flex items-center gap-1.5 text-sm text-text-primary">
+                    <span class="text-text-muted">Area:</span>
+                    <span>${this._esc(p.area?.name || "None")}</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-sm text-text-primary">
                     <span class="text-text-muted">Owner:</span>
                     <span class="capitalize">${owner ? this._esc(owner.name) : "Uncolonized"}</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-sm text-text-primary">
                     <span class="text-text-muted">Size:</span>
                     <span class="capitalize">${this._esc(size || "None")}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Area:</span>
-                    <span>${this._esc(p.area?.name || "None")}</span>
                 </div>
             </div>
             
