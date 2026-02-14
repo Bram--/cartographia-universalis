@@ -56,6 +56,6 @@ class Admin::ReligionsController < Admin::BaseController
   end
 
   def religion_params
-    params.expect(religion: [:name, :group, :color])
+    params.expect(religion: [:name, :group, :color, :icon_image])
   end
 end

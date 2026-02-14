@@ -1,5 +1,5 @@
 <%# app/views/admin/religions/_form.html.erb %>
-<%= form_with model: [:admin, @religion], class: "religion-form" do |f| %>
+<%= form_with model: [:admin, @religion], class: "religion-form", html: { multipart: true } do |f| %>
   <% if @religion.errors.any? %>
     <div class="alert alert-error">
       <strong><%= pluralize(@religion.errors.count, "error") %> prevented saving:</strong>
@@ -13,12 +13,8 @@
 
   <div class="form-group form-group-actions">
     <%= link_to "Cancel", admin_religions_path, class: "btn btn-outline" %>
-    <%= f.submit "Save", class: "btn btn-gold btn-sm" %>
+    <%= f.submit "Save Religion", class: "btn btn-gold btn-sm" %>
   </div>
-
-  <%
-    existing_groups = Religion.distinct.where.not(group: [nil, ""]).order(:group).pluck(:group)
-  %>
 
   <div class="compact-form-grid">
     <div class="form-group">
@@ -31,7 +27,7 @@
       <%= f.text_field :group, class: "form-input form-input-sm",
                        list: "religion-groups", placeholder: "e.g. Christian" %>
       <datalist id="religion-groups">
-        <% existing_groups.each do |g| %>
+        <% Religion.distinct.where.not(group: [nil, ""]).order(:group).pluck(:group).each do |g| %>
           <option value="<%= g %>">
         <% end %>
       </datalist>
@@ -46,92 +42,44 @@
       </div>
     </div>
   </div>
-<% end %>
 
-<%# ── Areas Tables (read-only) ────────────────────────────────────── %>
-<% if @religion.persisted? %>
-  <% areas_1444 = @religion.areas_as_1444_religion.includes(:trade_node).order(:name) %>
-  <% areas_1618 = @religion.areas_as_1618_religion.includes(:trade_node).order(:name) %>
+  <!-- Icon Upload Drop Zone -->
+  <div class="form-group" data-controller="file-drop" style="margin-top: 1.5rem;">
+    <label class="form-label">Religion Icon</label>
 
-  <div class="realm-provinces-grid" style="margin-top:1.5rem;">
-    <!-- 1444 Areas -->
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">
-          1444 Areas
-          <span class="count-badge"><%= areas_1444.size %></span>
-        </h3>
-      </div>
-      <% if areas_1444.any? %>
-        <div class="table-wrapper">
-          <table class="table-compact">
-            <thead>
-            <tr>
-              <th>Area</th>
-              <th>Trade Node</th>
-              <th class="text-center">Provinces</th>
-            </tr>
-            </thead>
-            <tbody>
-            <% areas_1444.each do |area| %>
-              <tr class="clickable-row"
-                  onclick="Turbo.visit('<%= edit_admin_area_path(area) %>')"
-                  style="cursor:pointer;">
-                <td><%= area.name %></td>
-                <td class="text-muted"><%= area.trade_node&.name || "—" %></td>
-                <td class="text-center">
-                  <span class="count-badge"><%= area.provinces.size %></span>
-                </td>
-              </tr>
-            <% end %>
-            </tbody>
-          </table>
+    <div class="file-drop-zone"
+         data-file-drop-target="zone"
+         data-action="dragover->file-drop#dragover
+                      dragleave->file-drop#dragleave
+                      drop->file-drop#drop
+                      click->file-drop#click">
+
+      <% if @religion.icon_image.attached? %>
+        <div class="file-drop-preview" data-file-drop-target="preview">
+          <%= image_tag religion_icon_base64(@religion, :full), class: "shield-preview-img" %>
         </div>
       <% else %>
-        <div class="empty-state empty-state-sm">
-          <p>No areas in 1444</p>
-        </div>
+        <div class="file-drop-preview" data-file-drop-target="preview" style="display:none;"></div>
       <% end %>
+
+      <div class="file-drop-prompt" data-file-drop-target="prompt"
+           <% if @religion.icon_image.attached? %>style="display:none;"<% end %>>
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <p>Drop icon image here or <span class="file-drop-link">browse</span></p>
+        <span class="file-drop-hint">PNG, JPEG, SVG, or WebP — max 2 MB</span>
+      </div>
+
+      <%= f.file_field :icon_image,
+                       accept: "image/png,image/jpeg,image/svg+xml,image/webp",
+                       class: "file-drop-input",
+                       data: { file_drop_target: "input", action: "change->file-drop#preview" } %>
     </div>
 
-    <!-- 1618 Areas -->
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">
-          1618 Areas
-          <span class="count-badge"><%= areas_1618.size %></span>
-        </h3>
-      </div>
-      <% if areas_1618.any? %>
-        <div class="table-wrapper">
-          <table class="table-compact">
-            <thead>
-            <tr>
-              <th>Area</th>
-              <th>Trade Node</th>
-              <th class="text-center">Provinces</th>
-            </tr>
-            </thead>
-            <tbody>
-            <% areas_1618.each do |area| %>
-              <tr class="clickable-row"
-                  onclick="Turbo.visit('<%= edit_admin_area_path(area) %>')"
-                  style="cursor:pointer;">
-                <td><%= area.name %></td>
-                <td class="text-muted"><%= area.trade_node&.name || "—" %></td>
-                <td class="text-center">
-                  <span class="count-badge"><%= area.provinces.size %></span>
-                </td>
-              </tr>
-            <% end %>
-            </tbody>
-          </table>
-        </div>
-      <% else %>
-        <div class="empty-state empty-state-sm">
-          <p>No areas in 1618</p>
-        </div>
-      <% end %>
-    </div>
+    <% if @religion.icon_image.attached? %>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-top:0.5rem;"
+              data-action="file-drop#clear">
+        <i class="fa-solid fa-trash"></i> Remove Icon
+      </button>
+    <% end %>
   </div>
 <% end %>

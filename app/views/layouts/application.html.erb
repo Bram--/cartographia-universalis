@@ -1,34 +1,80 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <title><%= content_for(:title) || "Europa" %></title>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <style>
+      @font-face {
+          font-family: 'europa';
+          src: url('<%= asset_path("ThePriceOfPowerRegular.ttf") %>') format('truetype');
+          font-weight: normal;
+          font-style: normal;
+          font-display: swap;
+      }
+
+      @font-face {
+          font-family: 'Arno Pro';
+          src: url('<%= asset_path("ArnoPro-Regular.ttf") %>') format('truetype');
+          font-weight: normal;
+          font-style: normal;
+          font-display: swap;
+      }
+
+      @font-face {
+          font-family: 'Arno Pro';
+          src: url('<%= asset_path("ArnoPro-Italic.ttf") %>') format('truetype');
+          font-weight: normal;
+          font-style: italic;
+          font-display: swap;
+      }
+
+      @font-face {
+          font-family: 'Arno Pro';
+          src: url('<%= asset_path("ArnoPro-Bold.ttf") %>') format('truetype');
+          font-weight: bold;
+          font-style: normal;
+          font-display: swap;
+      }
+
+      @font-face {
+          font-family: 'Arno Pro';
+          src: url('<%= asset_path("ArnoPro-BoldItalic.ttf") %>') format('truetype');
+          font-weight: bold;
+          font-style: italic;
+          font-display: swap;
+      }
+
+      .font-europa {
+          font-family: 'europa', serif !important;
+          letter-spacing: 0.05em;
+      }
+
+      * {
+          font-family: 'Arno Pro', serif;
+      }
+  </style>
+
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
 
   <%= yield :head %>
-
-  <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-  <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
   <link rel="icon" href="/icon.png" type="image/png">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon.png">
   <link rel="preload" as="image" href="<%= asset_path("logo.png") %>" fetchpriority="high">
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+  <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>
 </head>
-
-<body>
-    <main class="container mx-auto mt-28 px-5 flex">
+<body class="font-sans">
+<main class="w-screen h-screen mx-auto">
   <%= yield %>
-    </main>
+</main>
 </body>
 </html>

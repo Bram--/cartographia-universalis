@@ -115,7 +115,7 @@ namespace :maps do
     # =========================================
     pdf_path = output_dir.join("#{year}_lookup.pdf")
     background_path = Rails.root.join("data", "background.jpg")
-    font_path = Rails.root.join("data", "fonts")
+    font_path = Rails.root.join("app", "assets", "fonts")
 
     Prawn::Document.generate(pdf_path, page_layout: :landscape, margin: 0) do |pdf|
       pdf.font_families.update("ArnoPro" => {

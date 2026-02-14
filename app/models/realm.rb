@@ -1,5 +1,7 @@
 # app/models/realm.rb
 class Realm < ApplicationRecord
+  TAX_RATES = { "small" => 1, "large" => 2 }.freeze
+
   has_one_attached :shield_image do |attachable|
     attachable.variant :thumb, resize_to_limit: [32, 32]
     attachable.variant :full, resize_to_limit: [64, 64]
@@ -28,5 +30,12 @@ class Realm < ApplicationRecord
   def process_shield_variant
     return unless shield_image.attached?
     shield_image.variant(resize_to_limit: [32, 32]).processed
+  end
+
+  def tax_income(era)
+    public_send("provinces_#{era}").sum do |province|
+      size = province.public_send("province_size_#{era}")
+      TAX_RATES.fetch(size, 0)
+    end
   end
 end

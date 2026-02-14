@@ -1,12 +1,19 @@
 <tr class="clickable-row" onclick="Turbo.visit('<%= edit_admin_religion_path(religion) %>')" style="cursor: pointer;">
   <td>
-    <div class="religion-identity">
-      <% if religion.color.present? %>
+    <div class="religion-identity" style="display: flex; align-items: center; gap: 0.5rem;">
+      <%# --- Icon / Shield Logic --- %>
+      <% if religion.icon_image.attached? %>
+        <%= image_tag religion_icon_base64(religion, :full),
+                      class: "religion-icon-thumb",
+                      style: "object-contain; border-radius: 2px; border: 1px solid var(--color-border);" %>
+      <% elsif religion.color.present? %>
         <span class="color-dot" style="background:<%= religion.color %>;"></span>
       <% end %>
+
       <span><%= religion.name %></span>
     </div>
   </td>
+
   <td>
     <% if religion.group.present? %>
       <span class="badge badge-group"><%= religion.group %></span>
@@ -14,12 +21,15 @@
       <span class="text-muted">—</span>
     <% end %>
   </td>
+
   <td class="text-center">
     <span class="count-badge"><%= religion.areas_as_1444_religion.size %></span>
   </td>
+
   <td class="text-center">
     <span class="count-badge"><%= religion.areas_as_1618_religion.size %></span>
   </td>
+
   <td class="text-right">
     <div class="action-buttons" onclick="event.stopPropagation()">
       <%= link_to edit_admin_religion_path(religion), class: "btn-action", title: "Edit" do %>
