@@ -40,10 +40,6 @@ RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
     bundle exec bootsnap precompile --gemfile
 
-# Ensure the storage directory exists and has correct permissions
-RUN mkdir -p storage db && \
-    chown -p rails:rails storage db
-
 # Post-deployment: ensure the volume mount doesn't overwrite permissions
 # Usually handled by the USER instruction, but double check:
 USER rails:rails
@@ -56,8 +52,6 @@ RUN bundle exec bootsnap precompile app/ lib/
 
 # Precompiling assets for production without requiring secret RAILS_MASTER_KEY
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
-
-
 
 
 # Final stage for app image
@@ -77,5 +71,5 @@ USER 1000:1000
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
 
 # Start server via Thruster by default, this can be overwritten at runtime
-EXPOSE 3000
+EXPOSE 80
 CMD ["./bin/thrust", "./bin/rails", "server"]
