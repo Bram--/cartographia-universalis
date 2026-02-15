@@ -23,9 +23,9 @@ realms = {
 }
 
 # Provinces
-Province.create!(name: 'London', area: areas[:east_anglia], realm_1444: realms[:england], size: :large, has_port: false)
-Province.create!(name: 'Oxford', area: areas[:east_anglia], realm_1444: realms[:england], has_port: false)
-Province.create!(name: 'Danzig', area: areas[:prussia], realm_1444: realms[:teutonic_order], size: :large, has_port: true)
-Province.create!(name: 'Kulm', area: areas[:prussia], realm_1444: realms[:teutonic_order], has_port: false)
-Province.create!(name: 'Tunis', area: areas[:tunisia], realm_1444: realms[:tunis], size: :large, has_port: true)
-Province.create!(name: 'Sousse', area: areas[:tunisia], realm_1444: realms[:tunis], has_port: true)
+Province.create!(name: 'London', area: areas[:east_anglia], owner_realm_1444: realms[:england], size: :large, has_port: false)
+Province.create!(name: 'Oxford', area: areas[:east_anglia], owner_realm_1444: realms[:england], has_port: false)
+Province.create!(name: 'Danzig', area: areas[:prussia], owner_realm_1444: realms[:teutonic_order], size: :large, has_port: true)
+Province.create!(name: 'Kulm', area: areas[:prussia], owner_realm_1444: realms[:teutonic_order], has_port: false)
+Province.create!(name: 'Tunis', area: areas[:tunisia], owner_realm_1444: realms[:tunis], size: :large, has_port: true)
+Province.create!(name: 'Sousse', area: areas[:tunisia], owner_realm_1444: realms[:tunis], has_port: true)
