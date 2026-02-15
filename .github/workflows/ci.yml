@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config google-chrome-stable imagemagick libmagickwand-dev libvips-dev
+
       - name: Checkout code
         uses: actions/checkout@v6
 
@@ -26,6 +29,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config google-chrome-stable imagemagick libmagickwand-dev libvips-dev
+
       - name: Checkout code
         uses: actions/checkout@v6
 
@@ -41,6 +47,9 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config google-chrome-stable imagemagick libmagickwand-dev libvips-dev
+
       - name: Checkout code
         uses: actions/checkout@v6
 
@@ -58,7 +67,7 @@ jobs:
 
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config google-chrome-stable imagemagick libmagickwand-dev
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config google-chrome-stable imagemagick libmagickwand-dev libvips-dev
 
       - name: Checkout code
         uses: actions/checkout@v6
