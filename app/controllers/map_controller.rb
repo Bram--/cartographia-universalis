@@ -1,4 +1,6 @@
 class MapController < ApplicationController
+  before_action :verify_internal_request, only: [:data]
+
   def index; end
 
   def data
@@ -14,11 +16,11 @@ class MapController < ApplicationController
     # Rails 8 defaults to Solid Cache which handles large payloads well.
     json_data = Rails.cache.fetch(cache_key, expires_in: 24.hours) do
       {
-        seas:        serialize_seas,
-        areas:       serialize_areas,
-        realms:      serialize_realms,
+        seas: serialize_seas,
+        areas: serialize_areas,
+        realms: serialize_realms,
         trade_nodes: serialize_trade_nodes,
-        provinces:   serialize_provinces
+        provinces: serialize_provinces
       }
     end
 
@@ -31,10 +33,10 @@ class MapController < ApplicationController
   def serialize_seas
     Sea.all.map do |s|
       {
-        id:   s.id,
+        id: s.id,
         name: s.name,
-        x:    s.verified_x,
-        y:    s.verified_y,
+        x: s.verified_x,
+        y: s.verified_y,
         trade_protection_slots: s.trade_protection_slots
       }
     end
@@ -44,13 +46,13 @@ class MapController < ApplicationController
   def serialize_areas
     Area.includes(:religion_1444, :religion_1618, :provinces).find_each.map do |a|
       {
-        id:                  a.id,
-        name:                a.name,
+        id: a.id,
+        name: a.name,
         polygon_coordinates: a.polygon_coordinates,
-        provinces:           a.provinces.size,
-        is_electoral_area:   a.is_electoral_area,
-        religion_1444:       serialize_religion(a.religion_1444),
-        religion_1618:       serialize_religion(a.religion_1618)
+        provinces: a.provinces.size,
+        is_electoral_area: a.is_electoral_area,
+        religion_1444: serialize_religion(a.religion_1444),
+        religion_1618: serialize_religion(a.religion_1618)
       }
     end
   end
@@ -59,14 +61,14 @@ class MapController < ApplicationController
   def serialize_realms
     Realm.includes(:capital_area, :provinces_1444, :provinces_1618).with_attached_shield_image.find_each.map do |r|
       {
-        id:               r.id,
-        name:             r.name,
-        shield_base64:    realm_shield_base64(r, :thumb),
-        tax_income_1444:  r.tax_income(1444),
-        tax_income_1618:  r.tax_income(1618),
-        capital_area:     r.capital_area ? {
-          id:                  r.capital_area.id,
-          name:                r.capital_area.name,
+        id: r.id,
+        name: r.name,
+        shield_base64: realm_shield_base64(r, :thumb),
+        tax_income_1444: r.tax_income(1444),
+        tax_income_1618: r.tax_income(1618),
+        capital_area: r.capital_area ? {
+          id: r.capital_area.id,
+          name: r.capital_area.name,
           polygon_coordinates: r.capital_area.polygon_coordinates
         } : nil
       }
@@ -77,11 +79,11 @@ class MapController < ApplicationController
   def serialize_trade_nodes
     TradeNode.all.map do |tn|
       {
-        id:          tn.id,
-        name:        tn.name,
+        id: tn.id,
+        name: tn.name,
         is_maritime: tn.is_maritime,
-        x:           tn.verified_x || tn.ai_x,
-        y:           tn.verified_y || tn.ai_y
+        x: tn.verified_x || tn.ai_x,
+        y: tn.verified_y || tn.ai_y
       }
     end
   end
@@ -90,18 +92,18 @@ class MapController < ApplicationController
   def serialize_provinces
     Province.includes(:area, :owner_realm_1444, :owner_realm_1618).find_each.map do |p|
       {
-        id:                 p.id,
-        name:               p.name,
-        x:                  p.verified_x || p.ai_x,
-        y:                  p.verified_y || p.ai_y,
-        size_1444:          p.province_size_1444,
-        size_1618:          p.province_size_1618,
-        has_port:           p.has_port,
-        is_gold_province:   p.is_gold_province,
+        id: p.id,
+        name: p.name,
+        x: p.verified_x || p.ai_x,
+        y: p.verified_y || p.ai_y,
+        size_1444: p.province_size_1444,
+        size_1618: p.province_size_1618,
+        has_port: p.has_port,
+        is_gold_province: p.is_gold_province,
         is_island_province: p.is_island_province,
-        area:               p.area ? { id: p.area.id, name: p.area.name } : nil,
-        owner_1444:         p.owner_realm_1444 ? { id: p.owner_realm_1444.id, name: p.owner_realm_1444.name } : nil,
-        owner_1618:         p.owner_realm_1618 ? { id: p.owner_realm_1618.id, name: p.owner_realm_1618.name } : nil
+        area: p.area ? { id: p.area.id, name: p.area.name } : nil,
+        owner_1444: p.owner_realm_1444 ? { id: p.owner_realm_1444.id, name: p.owner_realm_1444.name } : nil,
+        owner_1618: p.owner_realm_1618 ? { id: p.owner_realm_1618.id, name: p.owner_realm_1618.name } : nil
       }
     end
   end
@@ -110,10 +112,10 @@ class MapController < ApplicationController
   def serialize_religion(rel)
     return nil unless rel
     {
-      name:           rel.name,
-      group:          rel.group,
-      color:          rel.color,
-      icon_base64:  religion_icon_base64(rel, :thumb)
+      name: rel.name,
+      group: rel.group,
+      color: rel.color,
+      icon_base64: religion_icon_base64(rel, :thumb)
     }
   end
 
@@ -137,5 +139,19 @@ class MapController < ApplicationController
   rescue => e
     Rails.logger.error "Base64 encoding failed for Religion #{religion.id}: #{e.message}"
     nil
+  end
+
+  def verify_internal_request
+    puts "ALL HEADERS: #{request.headers.to_h.keys.select{|k| k.include?('')}}"
+
+    unless request.headers["X-Internal-App-ID"] == Rails.application.credentials.internal_app_id
+      render json: { error: "Forbidden" }, status: :forbidden
+      return
+    end
+
+    allowed_origin = Rails.env.production? ? "universalis.board-law.com" : "localhost:3000"
+    unless request.headers["Host"] == allowed_origin
+      render json: { error: "Forbidden" }, status: :forbidden
+    end
   end
 end

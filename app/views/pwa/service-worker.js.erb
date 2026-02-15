@@ -30,6 +30,7 @@ self.addEventListener("install", (event) => {
 
 // 2. The Smart Fetch
 self.addEventListener("fetch", (event) => {
+    console.log(event.request)
     event.respondWith(
         caches.match(event.request).then((cachedResponse) => {
             checkAndRefreshCache();

@@ -9,6 +9,7 @@ export default class extends Controller {
 
     static values = {
         url: String,
+        internalAppId: String,
         era: {type: Number, default: 1444},
         image1444: String,
         image1618: String,
@@ -116,7 +117,15 @@ export default class extends Controller {
         try {
             this.setLoadingText("Loading map data…")
 
-            const res = await fetch(this.urlValue)
+            console.log("Starting debug fetch...");
+            const testHeaders = new Headers();
+            testHeaders.append("X-Internal-App-ID", "bram-test-123");
+
+            const res = await fetch(this.urlValue, {
+                    headers: {
+                        "X-Internal-App-ID": this.internalAppIdValue
+                    }
+                });
             if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
             this.setLoadingText("Processing data…")

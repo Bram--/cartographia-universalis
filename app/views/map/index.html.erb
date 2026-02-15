@@ -8,7 +8,8 @@
 <div class="relative w-full h-full overflow-hidden"
      data-controller="map report-problem"
      data-map-url-value="<%= map_data_path(format: :json) %>"
-     data-map-image1444-value="/1444.webp"
+     data-map-internal-app-id-value="<%= Rails.application.credentials.internal_app_id %>"
+     data-map-image1444-value="1444.webp"
      data-map-image1618-value="1618.webp">
 
   <%# ═══════ LOADING SCREEN ═══════ %>

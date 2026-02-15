@@ -4,7 +4,7 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     allow do
       origins "localhost"
 
-      resource "/map/data",
+      resource "/map/data.jon",
                headers: :any,
                methods: [:get, :options],
                credentials: true
@@ -16,7 +16,7 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
     allow do
       origins "https://universalis.board-law.com"
 
-      resource "/map/data",
+      resource "/map/data.json",
                headers: :any,
                methods: [:get, :options],
                credentials: true
