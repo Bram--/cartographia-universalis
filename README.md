@@ -5,13 +5,29 @@ Powered by **Board Law**, this is an interactive map tool for the *Europa Univer
 
 ---
 
-## 🚀 Getting Started (Rails 8.0)
+## 📸 Screenshots
 
-This application is built on **Rails 8.0**, leveraging the latest "No-PaaS" features including Solid Queue and Solid Cache.
+![Frontend](./screenshots/frontend.png)
+
+![Dashboard](./screenshots/dashboard.png)
+
+![Areas](./screenshots/areas.png)
+
+![Realms](./screenshots/realms.png)
+
+![Provinces](./screenshots/provinces.png)
+
+![Trade Nodes](./screenshots/tradenodes.png)
+
+---
+
+## 🚀 Getting Started (Rails 8.1)
+
+This application is built on **Rails 8.1**, leveraging the latest "No-PaaS" features including Solid Queue and Solid Cache.
 
 ### Prerequisites
 * **Ruby:** 3.3.0 or newer (Recommended)
-* **Rails:** 8.0+
+* **Rails:** 8.1+
 * **Database:** SQLite3 (Default) or PostgreSQL
 
 ### Local Development Setup
@@ -28,7 +44,7 @@ This application is built on **Rails 8.0**, leveraging the latest "No-PaaS" feat
    ```
 
 3. **Prepare the database:**
-   Rails 8.0 uses `db:prepare` to handle migrations and schema setup in one go.
+   Rails 8.1 uses `db:prepare` to handle migrations and schema setup in one go.
    ```bash
    bin/rails db:prepare
    ```
