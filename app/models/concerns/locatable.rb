@@ -21,6 +21,6 @@ module Locatable
   end
 
   def coordinates
-    [x, y] if x && y
+    [ x, y ] if x && y
   end
 end

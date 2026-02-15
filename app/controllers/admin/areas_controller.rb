@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::AreasController < Admin::BaseController
-  before_action :set_area, only: [:show, :edit, :update, :destroy]
+  before_action :set_area, only: [ :show, :edit, :update, :destroy ]
 
   def index
     @areas = Area.includes(:religion_1444, :religion_1618, :provinces)

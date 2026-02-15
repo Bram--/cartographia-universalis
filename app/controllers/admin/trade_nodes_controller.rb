@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::TradeNodesController < Admin::BaseController
-  before_action :set_trade_node, only: [:edit, :update, :destroy]
+  before_action :set_trade_node, only: [ :edit, :update, :destroy ]
 
   def index
     @trade_nodes = TradeNode.order(:name)
@@ -53,6 +53,6 @@ class Admin::TradeNodesController < Admin::BaseController
   end
 
   def trade_node_params
-    params.expect(trade_node: [:name, :is_maritime, :verified_x, :verified_y])
+    params.expect(trade_node: [ :name, :is_maritime, :verified_x, :verified_y ])
   end
 end

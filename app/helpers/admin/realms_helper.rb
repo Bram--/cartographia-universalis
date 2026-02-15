@@ -3,9 +3,9 @@ module Admin::RealmsHelper
     return content_tag(:span, "—", class: "text-muted") unless realm
     shield = if realm.shield_image.attached?
                image_tag(realm_shield_base64(realm, :full), class: "realm-shield", alt: realm.name)
-             else
+    else
                content_tag(:span, "", class: "realm-shield-placeholder")
-             end
+    end
 
     content_tag(:div, class: "realm-badge") do
       shield + content_tag(:span, realm.name, class: "realm-name")

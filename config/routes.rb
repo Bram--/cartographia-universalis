@@ -4,7 +4,7 @@ Rails.application.routes.draw do
   root "map#index"
   get "map",      to: "map#index", as: :map_index
   get "map/data", to: "map#data",  as: :map_data
-  resources :problem_reports, only: [:create]
+  resources :problem_reports, only: [ :create ]
 
   # PWA routes
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
@@ -19,7 +19,7 @@ Rails.application.routes.draw do
 
     resources :areas
     resources :eras
-    resources :problem_reports, only: [:index, :update]
+    resources :problem_reports, only: [ :index, :update ]
     resources :provinces
     resources :realms
     resources :religions

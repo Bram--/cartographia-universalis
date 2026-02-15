@@ -66,7 +66,6 @@ namespace :areas do
     puts "-" * 60
     puts "Done! #{success_count} cropped, #{error_count} errors/skipped."
   end
-
 end
 
 def crop_polygon_from_image!(source_path:, dest_path:, polygon:, img_width:, img_height:)
@@ -88,10 +87,10 @@ def crop_polygon_from_image!(source_path:, dest_path:, polygon:, img_width:, img
   ys = pixel_polygon.map(&:last)
 
   padding = 10
-  min_x       = [xs.min - padding, 0].max
-  max_x       = [xs.max + padding, img_width].min
-  min_y       = [ys.min - padding, 0].max
-  max_y       = [ys.max + padding, img_height].min
+  min_x       = [ xs.min - padding, 0 ].max
+  max_x       = [ xs.max + padding, img_width ].min
+  min_y       = [ ys.min - padding, 0 ].max
+  max_y       = [ ys.max + padding, img_height ].min
   bbox_width  = max_x - min_x
   bbox_height = max_y - min_y
 
@@ -100,9 +99,9 @@ def crop_polygon_from_image!(source_path:, dest_path:, polygon:, img_width:, img
   # Translate polygon points to local crop coordinates
   local_points = pixel_polygon.map { |x, y| "#{x - min_x},#{y - min_y}" }.join(" ")
 
-  crop_file  = Tempfile.new(["crop_", ".jpg"])
-  mask_file  = Tempfile.new(["mask_", ".png"])
-  alpha_file = Tempfile.new(["alpha_", ".png"])
+  crop_file  = Tempfile.new([ "crop_", ".jpg" ])
+  mask_file  = Tempfile.new([ "mask_", ".png" ])
+  alpha_file = Tempfile.new([ "alpha_", ".png" ])
 
   begin
     # Step 1: Crop bounding box from source

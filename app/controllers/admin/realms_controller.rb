@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::RealmsController < Admin::BaseController
-  before_action :set_realm, only: [:show, :edit, :update, :destroy]
+  before_action :set_realm, only: [ :show, :edit, :update, :destroy ]
 
   def index
     @realms = Realm.order(:name).includes(
@@ -66,6 +66,6 @@ class Admin::RealmsController < Admin::BaseController
 
   def realm_params
     # Note: Ensure :page is NOT in realm_params, as it's a top-level param, not a model attribute
-    params.expect(realm: [:name, :color, :capital_area_id, :shield_image, :shield_image_url])
+    params.expect(realm: [ :name, :color, :capital_area_id, :shield_image, :shield_image_url ])
   end
 end

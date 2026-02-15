@@ -6,7 +6,7 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
 
       resource "/map/data.jon",
                headers: :any,
-               methods: [:get, :options],
+               methods: [ :get, :options ],
                credentials: true
     end
   end
@@ -18,7 +18,7 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
 
       resource "/map/data.json",
                headers: :any,
-               methods: [:get, :options],
+               methods: [ :get, :options ],
                credentials: true
     end
   end

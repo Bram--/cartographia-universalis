@@ -3,8 +3,8 @@
 class Religion < ApplicationRecord
   # --- UI / Icons ---
   has_one_attached :icon_image do |attachable|
-    attachable.variant :thumb, resize_to_limit: [32, 32]
-    attachable.variant :full, resize_to_limit: [64, 64]
+    attachable.variant :thumb, resize_to_limit: [ 32, 32 ]
+    attachable.variant :full, resize_to_limit: [ 64, 64 ]
   end
 
   validates :icon_image, content_type: { in: %w[image/png image/jpeg image/svg+xml image/webp], message: "must be PNG, JPEG, SVG, or WebP" },

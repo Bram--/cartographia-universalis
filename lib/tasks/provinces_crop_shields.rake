@@ -95,8 +95,8 @@ namespace :provinces do
   private
 
   def crop_image(source_path:, dest_path:, x:, y:, width:, height:, img_width:, img_height:)
-    x = [[x, 0].max, img_width - width].min
-    y = [[y, 0].max, img_height - height].min
+    x = [ [ x, 0 ].max, img_width - width ].min
+    y = [ [ y, 0 ].max, img_height - height ].min
 
     MiniMagick.convert do |c|
       c << source_path

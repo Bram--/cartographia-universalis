@@ -1,5 +1,3 @@
-# lib/tasks/realms.rake
-
 namespace :realms do
   desc "Generate embeddings for realm shield images"
   task generate_embeddings: :environment do
@@ -32,7 +30,7 @@ namespace :realms do
       end
 
       begin
-        tempfile = Tempfile.new(["shield_", ".png"])
+        tempfile = Tempfile.new(%w[shield_ .png])
         tempfile.binmode
         tempfile.write(realm.shield_image.download)
         tempfile.close
@@ -43,13 +41,13 @@ namespace :realms do
         # Ensure 3 channels (RGB)
         if image.bands == 4
           # Remove alpha channel
-          image = image.flatten(background: [255, 255, 255])
+          image = image.flatten(background: [ 255, 255, 255 ])
         elsif image.bands == 1
           # Convert grayscale to RGB
           image = image.colourspace(:srgb)
         end
 
-        rgb_tempfile = Tempfile.new(["shield_rgb_", ".png"])
+        rgb_tempfile = Tempfile.new([ "shield_rgb_", ".png" ])
         image.write_to_file(rgb_tempfile.path)
 
         result = extractor.(rgb_tempfile.path)

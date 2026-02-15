@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 namespace :provinces do
   desc "Use Gemini to detect AI x/y coordinates for top-t provinces missing them"
   desc "Usage: rake provinces:detect_ai_coords TOP=10 YEAR=1444 MODEL=gemini-2.0-flash"

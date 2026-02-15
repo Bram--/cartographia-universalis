@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::ReligionsController < Admin::BaseController
-  before_action :set_religion, only: [:show, :edit, :update, :destroy]
+  before_action :set_religion, only: [ :show, :edit, :update, :destroy ]
 
   def index
     @religions = Religion.order(:group, :name)
@@ -14,7 +14,7 @@ class Admin::ReligionsController < Admin::BaseController
       @religions = @religions.where(group: params[:group])
     end
 
-    @groups = Religion.distinct.where.not(group: [nil, ""]).order(:group).pluck(:group)
+    @groups = Religion.distinct.where.not(group: [ nil, "" ]).order(:group).pluck(:group)
     @religions = @religions.page(params[:page]).per(25)
   end
 
@@ -57,6 +57,6 @@ class Admin::ReligionsController < Admin::BaseController
   end
 
   def religion_params
-    params.expect(religion: [:name, :group, :color, :icon_image])
+    params.expect(religion: [ :name, :group, :color, :icon_image ])
   end
 end

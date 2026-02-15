@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Admin::ProvincesController < Admin::BaseController
-  before_action :set_province, only: [:show, :edit, :update, :destroy]
+  before_action :set_province, only: [ :show, :edit, :update, :destroy ]
 
   def index
     @provinces = Province.includes(:area, :owner_realm_1444, :owner_realm_1618)
@@ -87,7 +87,7 @@ class Admin::ProvincesController < Admin::BaseController
         [
           realm.name,
           realm.id,
-          { data: { shield: helpers.realm_shield_base64(realm, :thumb), } }
+          { data: { shield: helpers.realm_shield_base64(realm, :thumb) } }
         ]
       end
     end

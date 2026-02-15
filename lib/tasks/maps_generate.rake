@@ -125,7 +125,7 @@ namespace :maps do
       pdf.font "ArnoPro"
 
       # --- Page 1: Map ---
-      pdf.image grid_image_path.to_s, fit: [pdf.bounds.width, pdf.bounds.height], position: :center, vposition: :center
+      pdf.image grid_image_path.to_s, fit: [ pdf.bounds.width, pdf.bounds.height ], position: :center, vposition: :center
 
       # --- Helper for Lookup Tables ---
       render_table = lambda do |title, entries, extra_key: nil|
@@ -143,18 +143,18 @@ namespace :maps do
           y_start = page_height - 100
 
           if File.exist?(background_path)
-            pdf.image background_path.to_s, at: [0, page_height], width: page_width, height: page_height
+            pdf.image background_path.to_s, at: [ 0, page_height ], width: page_width, height: page_height
           end
 
           pdf.fill_color "222222"
           display_title = p_idx > 0 ? "#{title} (continued)" : title
-          pdf.draw_text display_title, at: [side_margin, page_height - 50], size: 24, style: :bold
+          pdf.draw_text display_title, at: [ side_margin, page_height - 50 ], size: 24, style: :bold
 
           slice.each_slice(rows_per_page).with_index do |col_items, col_idx|
             x_base = side_margin + (col_idx * (col_width + gutter))
 
             pdf.font "ArnoPro", style: :bold
-            pdf.draw_text title, at: [x_base, y_start + 15], size: 9
+            pdf.draw_text title, at: [ x_base, y_start + 15 ], size: 9
             pdf.stroke_color "444444"
             pdf.stroke_horizontal_line x_base, x_base + col_width, at: y_start + 10
             pdf.font "ArnoPro", style: :normal
@@ -170,9 +170,9 @@ namespace :maps do
 
               if available_w > 0
                 dots = (available_w / pdf.width_of(".", size: 10)).to_i
-                pdf.draw_text "#{txt} #{"." * dots} #{item[:cell]}", at: [x_base, y], size: 10
+                pdf.draw_text "#{txt} #{"." * dots} #{item[:cell]}", at: [ x_base, y ], size: 10
               else
-                pdf.draw_text "#{txt} #{item[:cell]}", at: [x_base, y], size: 10
+                pdf.draw_text "#{txt} #{item[:cell]}", at: [ x_base, y ], size: 10
               end
             end
           end

@@ -1,5 +1,5 @@
 class MapController < ApplicationController
-  before_action :verify_internal_request, only: [:data]
+  before_action :verify_internal_request, only: [ :data ]
 
   def index; end
 
@@ -142,8 +142,6 @@ class MapController < ApplicationController
   end
 
   def verify_internal_request
-    puts "ALL HEADERS: #{request.headers.to_h.keys.select{|k| k.include?('')}}"
-
     unless request.headers["X-Internal-App-ID"] == Rails.application.credentials.internal_app_id
       render json: { error: "Forbidden" }, status: :forbidden
       return

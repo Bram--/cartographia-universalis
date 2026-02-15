@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 class StatisticsService
   class << self
     # 1. EXPANSION AND GEOPOLITICS
@@ -6,14 +7,14 @@ class StatisticsService
     def expansionism_leaderboard
       sql = <<-SQL
         WITH counts_1444 AS (
-          SELECT owner_realm_1444_id as realm_id, COUNT(*) as start_count 
+          SELECT owner_realm_1444_id as realm_id, COUNT(*) as start_count
           FROM provinces GROUP BY 1
         ),
         counts_1618 AS (
-          SELECT owner_realm_1618_id as realm_id, COUNT(*) as end_count 
+          SELECT owner_realm_1618_id as realm_id, COUNT(*) as end_count
           FROM provinces GROUP BY 1
         )
-        SELECT r.name, 
+        SELECT r.name,
                (COALESCE(c1618.end_count, 0) - COALESCE(c1444.start_count, 0)) as net_growth
         FROM realms r
         LEFT JOIN counts_1444 c1444 ON r.id = c1444.realm_id
@@ -39,7 +40,7 @@ class StatisticsService
 
     def island_concentration
       sql = <<-SQL
-        SELECT r.name, 
+        SELECT r.name,
                ROUND(AVG(is_island_province) * 100, 2) as island_ratio
         FROM provinces p
         JOIN realms r ON p.owner_realm_1618_id = r.id
@@ -72,7 +73,7 @@ class StatisticsService
 
     def port_density_leaderboard
       sql = <<-SQL
-        SELECT r.name, 
+        SELECT r.name,
                (COUNT(*) FILTER (WHERE has_port = true) * 1.0 / COUNT(*)) as port_ratio
         FROM provinces p
         JOIN realms r ON p.owner_realm_1618_id = r.id
@@ -89,7 +90,7 @@ class StatisticsService
       sql = <<-SQL
         WITH rel_1444 AS (SELECT religion_1444_id as id, COUNT(*) as count FROM areas GROUP BY 1),
              rel_1618 AS (SELECT religion_1618_id as id, COUNT(*) as count FROM areas GROUP BY 1)
-        SELECT rel.name, 
+        SELECT rel.name,
                (COALESCE(r1618.count, 0) - COALESCE(r1444.count, 0)) as areas_gained
         FROM religions rel
         LEFT JOIN rel_1444 r1444 ON rel.id = r1444.id

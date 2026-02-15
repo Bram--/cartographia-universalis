@@ -95,4 +95,3 @@ Rails.application.configure do
   # Allow the health check specifically
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end
-
