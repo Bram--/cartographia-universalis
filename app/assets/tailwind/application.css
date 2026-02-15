@@ -1,7 +1,9 @@
-@import "tailwindcss";
-@source "../../../app/views/**/*.erb";
-@source "../../../app/helpers/**/*.rb";
-@source "../../../app/javascript/**/*.js";
+@import "tailwindcss" source("../../../");
+
+@source "app/views/**/*.erb";
+@source "app/helpers/**/*.rb";
+@source "app/javascript/**/*.js";
+@source inline("w-4 w-6 w-8 w-12 w-45 w-85 h-4 h-12 h-auto m-2 mb-7 p-2.5 min-w-45 object-contain");
 
 /* ═══════════════════════════════════════════
    TAILWIND V4 CSS-FIRST CONFIGURATION

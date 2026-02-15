@@ -87,20 +87,7 @@ Rails.application.configure do
 
   # 2. Allow any subdomain of board-law.com if needed
   config.hosts << ".board-law.com"
-
-  # 3. Allow internal Docker/Kamal health checks (Crucial for the error you're seeing)
-  # This allows any host that looks like a hex container ID or localhost
-  # config.hosts << /.*\.board-law\.com/
-  # config.hosts << /^[a-z0-0]+$/ # Matches the container ID (98458b95c1b3)
-  # config.hosts << "localhost"
-  # config.hosts << "127.0.0.1"
-  # config.hosts << "0.0.0.0"
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config/environments/production.rb
-
-  # Allow your domain
-  config.hosts << "universalis.board-law.com"
-  config.hosts << ".board-law.com"
+  config.hosts << "localhost"
 
   # Allow internal Docker container IDs (the hex strings like 43bdb0f7d404)
   config.hosts << /^[a-z0-9]+$/
