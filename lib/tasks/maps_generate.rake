@@ -6,7 +6,7 @@ namespace :maps do
 
     year = ENV.fetch("YEAR", "1444")
     crop_offset_x = 415
-    source_path = Rails.root.join("app", "assets", "images", "#{year}.jpg")
+    source_path = Rails.root.join("public", "#{year}.webp")
     output_dir = Rails.root.join("data", "maps")
     FileUtils.mkdir_p(output_dir)
 
