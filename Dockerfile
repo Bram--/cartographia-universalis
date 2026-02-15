@@ -40,10 +40,6 @@ RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
     bundle exec bootsnap precompile --gemfile
 
-# Post-deployment: ensure the volume mount doesn't overwrite permissions
-# Usually handled by the USER instruction, but double check:
-USER rails:rails
-
 # Copy application code
 COPY . .
 
