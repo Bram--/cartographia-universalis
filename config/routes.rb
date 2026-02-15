@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  get "up" => "rails/health#show", as: :rails_health_check
+
   root "map#index"
   get "map",      to: "map#index", as: :map_index
   get "map/data", to: "map#data",  as: :map_data

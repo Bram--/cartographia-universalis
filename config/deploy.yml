@@ -12,6 +12,7 @@ servers:
 proxy:
   ssl: true
   host: universalis.board-law.com
+  app_port: 3000
 
 # Credentials for your image host.
 registry:
@@ -38,9 +39,8 @@ aliases:
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole"
 
-
 volumes:
-  - "/app/storage/europa_storage:/rails/storage"
+  - /app/storage/europa_storage:/rails/storage
 
 
 asset_path: /rails/public/assets

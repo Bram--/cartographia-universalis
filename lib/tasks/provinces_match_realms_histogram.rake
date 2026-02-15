@@ -1,5 +1,3 @@
-# lib/tasks/provinces_match_realms.rake
-
 require "vips"
 
 namespace :provinces do
