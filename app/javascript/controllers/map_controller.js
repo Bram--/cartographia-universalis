@@ -1,4 +1,3 @@
-// app/javascript/controllers/map_controller.js
 import {Controller} from "@hotwired/stimulus"
 
 export default class extends Controller {
@@ -591,7 +590,7 @@ export default class extends Controller {
 
         const tags = [];
         if (a.is_electoral_area) {
-            tags.push(`<span class="${tagClass} bg-color-accent/10 border border-color-accent/30 text-accent">⚜ Electoral</span>`);
+            tags.push(`<span class="${tagClass} bg-accent/10 border border-accent/30 text-accent">⚜ Electoral</span>`);
         }
 
         return `<div class="p-2.5 min-w-45 relative">
@@ -762,7 +761,7 @@ export default class extends Controller {
     }
 
     _noResultDiv() {
-        return '<div class="p-4 text-center text-[13px]" style="color:var(--color-text-disabled)">No results found</div>';
+        return '<div class="p-4 text-center text-sm text-text-disabled">No results found</div>';
     }
 
     _searchResultHeader(icon, label) {

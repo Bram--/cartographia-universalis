@@ -1,9 +1,11 @@
-@import "tailwindcss" source("../../../");
+@import "tailwindcss";
 
-@source "app/views/**/*.erb";
-@source "app/helpers/**/*.rb";
-@source "app/javascript/**/*.js";
-@source inline("w-4 w-6 w-8 w-12 w-45 w-85 h-4 h-12 h-auto m-2 mb-7 p-2.5 min-w-45 object-contain");
+@source "../../../app/views/**/*.erb";
+@source "../../../app/helpers/**/*.rb";
+@source "../../../app/javascript/**/*.js";
+
+/* Safelist classes used in JS-injected tooltip HTML */
+@source inline("w-{1..12} h-{1..12} w-auto h-auto p-{1..6} m-{1..4} gap-{1..4} text-{xs,sm,base,lg,xl,2xl,3xl,4xl}");
 
 /* ═══════════════════════════════════════════
    TAILWIND V4 CSS-FIRST CONFIGURATION
