@@ -23,7 +23,7 @@ Powered by **Board Law**, this is an interactive map tool for the *Europa Univer
 
 ## 🚀 Getting Started (Rails 8.1)
 
-This application is built on **Rails 8.1**, leveraging the latest "No-PaaS" features including Solid Queue and Solid Cache.
+This application is built on **Rails 8.1**, leveraging the latest "No-PaaS" features including Solid Cache.
 
 ### Prerequisites
 * **Ruby:** 3.3.0 or newer (Recommended)
@@ -117,6 +117,3 @@ To deploy to your own hardware:
 ```bash
 kamal deploy
 ```
-
----
-*Created by Board Law for the strategy gaming community.*
