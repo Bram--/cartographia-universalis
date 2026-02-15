@@ -1,12 +1,12 @@
 Rails.application.routes.draw do
-  get "up" => "rails/health#show", as: :rails_health_check
-
-  # config/routes.rb — add these lines
-
   root "map#index"
   get "map",      to: "map#index", as: :map_index
   get "map/data", to: "map#data",  as: :map_data
   resources :problem_reports, only: [:create]
+
+  # PWA routes
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   namespace :admin do
     root "dashboard#index"

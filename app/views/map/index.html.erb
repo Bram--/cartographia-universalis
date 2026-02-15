@@ -2,20 +2,20 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
 <% end %>
 
 <div class="relative w-full h-full overflow-hidden"
      data-controller="map report-problem"
      data-map-url-value="<%= map_data_path(format: :json) %>"
-     data-map-image1444-value="<%= asset_path('1444.jpg') %>"
-     data-map-image1618-value="<%= asset_path('1618.jpg') %>">
+     data-map-image1444-value="/1444.webp"
+     data-map-image1618-value="1618.webp">
 
   <%# ═══════ LOADING SCREEN ═══════ %>
   <div class="absolute w-full bg-background h-full inset-0 z-[9999] flex items-center justify-center transition-opacity duration-800 data-[fade-out]:opacity-0 data-[fade-out]:pointer-events-none"
        data-map-target="loading">
     <div class="text-center">
-      <%= image_tag "logo.png", class: "w-45 h-auto mb-7 animate-logo-pulse", alt: "Logo" %>
+      <%= image_tag "logo.webp", class: "w-45 h-auto mb-7 animate-logo-pulse", alt: "Logo" %>
       <p class="loading-text text-base font-bold mb-5 tracking-wide" data-map-target="loadingText">Initializing
         map</p>
       <div class="flex gap-2.5 justify-center ">
@@ -29,7 +29,7 @@
   <%# ═══════ SEARCH ═══════ %>
   <div class="absolute top-4 left-4 z-1000 w-85 bg-background border-text-primary border-1" data-map-target="searchPanel">
     <div class="relative flex items-center">
-      <%= image_tag "logo.png", class: "w-8 h-auto m-2", alt: "Logo" %>
+      <%= image_tag "logo.webp", class: "w-8 h-auto m-2", alt: "Logo" %>
       <input type="text"
              class="search-input w-full text-m outline-none transition-all duration-200"
              placeholder="Search for Realms, provinces et al."
@@ -89,6 +89,5 @@
 
   <%# ═══════ LEAFLET MAP ═══════ %>
   <div class="map-container w-full h-full z-1" data-map-target="container"></div>
-
 
 </div>

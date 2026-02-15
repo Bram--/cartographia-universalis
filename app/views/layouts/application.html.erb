@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <%# -- Standard SEO -- %>
   <title><%= content_for(:title) ? "#{yield(:title)} | EU: Price of Power Map" : "Cartographia Universalis | Europa Universalis: The Price of Power | Board Law" %></title>
-  <meta name="description" content="The definitive interactive map for the Europa Universalis: The Price of Power board game. Search and explore realms, areas, trade nodes, seas, and provinces. Powered by Board Law.">
+  <meta name="description" content="The interactive map for the Europa Universalis: The Price of Power board game. Search and explore realms, areas, trade nodes, seas, and provinces. Powered by Board Law.">
   <meta name="keywords" content="Europa Universalis board game, Price of Power map, interactive board game map, Aegir Games, strategy game tool, trade nodes, board game provinces">
   <link rel="canonical" href="https://universalis.board-law.com<%= request.path %>">
   <meta name="robots" content="index, follow">
@@ -20,7 +19,7 @@
   <meta property="og:url" content="https://universalis.board-law.com/">
   <meta property="og:title" content="Cartographia Universalis - Europa Universalis The Price of Power - Interactive Map">
   <meta property="og:description" content="Find any realm, province, or trade node instantly. The ultimate digital companion for EU: The Price of Power tabletop players.">
-  <meta property="og:image" content="<%= asset_url('logo.png') %>">
+  <meta property="og:image" content="<%= asset_url('logo.webp') %>">
 
   <%# -- Twitter -- %>
   <meta name="twitter:card" content="summary_large_image">
@@ -116,6 +115,11 @@
 
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
+
+  <%# -- PWA -- %>
+  <%= tag.link rel: "manifest", href: pwa_manifest_path %>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#f3ebd7">
 
   <%= yield :head %>
 

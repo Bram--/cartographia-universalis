@@ -1,0 +1,62 @@
+const OFFLINE_CACHE = "offline-v1";
+const METADATA_CACHE = "cache-metadata-v1";
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+const ASSETS_TO_CACHE = [
+    "/offline.html",
+    "<%= map_data_path(format: :json) %>",
+    "<%= asset_path('application.css') %>",
+    "<%= asset_path('application.js') %>",
+    "<%= '/1444.webp' %>",
+    "<%= '1618.webp' %>",
+];
+
+// Helper to update the timestamp
+const updateTimestamp = () => {
+    return caches.open(METADATA_CACHE).then(cache => {
+        return cache.put("installed-at", new Response(Date.now().toString()));
+    });
+};
+
+// 1. Initial Fill
+self.addEventListener("install", (event) => {
+    event.waitUntil(
+        Promise.all([
+            caches.open(OFFLINE_CACHE).then(cache => cache.addAll(ASSETS_TO_CACHE)),
+            updateTimestamp()
+        ])
+    );
+});
+
+// 2. The Smart Fetch
+self.addEventListener("fetch", (event) => {
+    event.respondWith(
+        caches.match(event.request).then((cachedResponse) => {
+            checkAndRefreshCache();
+
+            return cachedResponse || fetch(event.request);
+        })
+    );
+});
+
+async function checkAndRefreshCache() {
+    const metaCache = await caches.open(METADATA_CACHE);
+    const record = await metaCache.match("installed-at");
+
+    if (record) {
+        const timestamp = parseInt(await record.text());
+        const isExpired = Date.now() - timestamp > SEVEN_DAYS_MS;
+
+        if (isExpired) {
+            console.log("Cache is stale (7 days). Fetching fresh data in background...");
+            try {
+                const cache = await caches.open(OFFLINE_CACHE);
+                await cache.addAll(ASSETS_TO_CACHE);
+                await updateTimestamp();
+                console.log("Cache refreshed successfully.");
+            } catch (err) {
+                console.log("Background refresh failed (likely offline), keeping old data.");
+            }
+        }
+    }
+}
