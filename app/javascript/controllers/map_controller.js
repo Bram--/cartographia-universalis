@@ -29,7 +29,9 @@ export default class extends Controller {
         }
 
         this._pinnedLayer = null
+        this._activePopup = null
         this.allEntities = []
+        this.entitiesByUid = {}
         this.layerGroups = {}
         this.mapData = null
         this.markerRegistry = new Map()
@@ -73,22 +75,22 @@ export default class extends Controller {
         const northEast = this.map.unproject([w, 0], 0)
         this.imageBounds = L.latLngBounds(southWest, northEast)
         this.map.setMaxBounds(this.imageBounds.pad(0.1))
-        this.map.on('click', () => this._unpinAll())
+
+        // Unpin when clicking the map background, but NOT when clicking a tooltip link
+        this.map.on('click', (e) => {
+            if (!e.originalEvent.target.closest('.card-tip')) {
+                this._unpinAll()
+            }
+        })
 
         const overlayOpts = {interactive: false, zIndex: 0}
 
         this._overlays = {}
         if (this.image1444Value) {
-            this._overlays[1444] = L.imageOverlay(
-                this.image1444Value, this.imageBounds,
-                {...overlayOpts, opacity: this.eraValue === 1444 ? 1 : 0}
-            ).addTo(this.map)
+            this._overlays[1444] = L.imageOverlay(this.image1444Value, this.imageBounds, {...overlayOpts, opacity: this.eraValue === 1444 ? 1 : 0}).addTo(this.map)
         }
         if (this.image1618Value) {
-            this._overlays[1618] = L.imageOverlay(
-                this.image1618Value, this.imageBounds,
-                {...overlayOpts, opacity: this.eraValue === 1618 ? 1 : 0}
-            ).addTo(this.map)
+            this._overlays[1618] = L.imageOverlay(this.image1618Value, this.imageBounds, {...overlayOpts, opacity: this.eraValue === 1618 ? 1 : 0}).addTo(this.map)
         }
 
         this.map.fitBounds(this.imageBounds)
@@ -102,37 +104,16 @@ export default class extends Controller {
     }
 
     // ═══════════════════════════════════════════
-    //  IMAGE OVERLAY SWAP
-    // ═══════════════════════════════════════════
-    _setMapImage(era) {
-        for (const [key, overlay] of Object.entries(this._overlays)) {
-            overlay.setOpacity(parseInt(key, 10) === era ? 1 : 0)
-        }
-    }
-
-    // ═══════════════════════════════════════════
     //  DATA LOADING
     // ═══════════════════════════════════════════
     async _loadData() {
         try {
             this.setLoadingText("Loading map data…")
-
-            console.log("Starting debug fetch...");
-            const testHeaders = new Headers();
-            testHeaders.append("X-Internal-App-ID", "bram-test-123");
-
-            const res = await fetch(this.urlValue, {
-                    headers: {
-                        "X-Internal-App-ID": this.internalAppIdValue
-                    }
-                });
+            const res = await fetch(this.urlValue, { headers: { "X-Internal-App-ID": this.internalAppIdValue } });
             if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
-            this.setLoadingText("Processing data…")
             this.mapData = await res.json()
-
-            this.setLoadingText("Rendering layers…")
-            await new Promise(r => requestAnimationFrame(r))
+            this.setLoadingText("Processing data…")
 
             this._buildShieldLookup()
             this._buildSearchIndex()
@@ -156,57 +137,115 @@ export default class extends Controller {
 
     _buildShieldLookup() {
         this.realmShields = {}
-        this.realmNames = {}
-
         for (const r of this.mapData.realms) {
-            this.realmNames[r.id] = r.name
-            if (r.shield_base64) {
-                this.realmShields[r.id] = r.shield_base64
-            }
+            if (r.shield_base64) this.realmShields[r.id] = r.shield_base64
         }
     }
 
     // ═══════════════════════════════════════════
-    //  COORDINATE HELPERS
+    //  SEARCH & INDEXING
     // ═══════════════════════════════════════════
+    _buildSearchIndex() {
+        this.allEntities = []
+        this.entitiesByUid = {}
 
-    _pixelToLatLng(x, y) {
-        return this.map.unproject([x, y], 0)
-    }
+        const addEntity = (type, name, id, latLng) => {
+            const ent = {
+                type, id, latLng, name,
+                searchName: this._normalizeStr(name)
+            }
+            ent.searchHtml = this._searchResultItem(ent)
+            this.allEntities.push(ent)
+            this.entitiesByUid[`${type}_${id}`] = ent
+        }
 
-    _normalizedToPixel(nx, ny) {
-        return [
-            (nx / this.constructor.POLY_SCALE) * this.imageWidthValue,
-            (ny / this.constructor.POLY_SCALE) * this.imageHeightValue
-        ]
-    }
-
-    _polyToLatLngs(coords) {
-        if (!Array.isArray(coords) || coords.length < 3) return null
-
-        return coords.map(([nx, ny]) => {
-            const [px, py] = this._normalizedToPixel(nx, ny)
-            return this._pixelToLatLng(px, py)
+        this.mapData.seas.forEach(s => s.x && addEntity("sea", s.name, s.id, this._pixelToLatLng(s.x, s.y)))
+        this.mapData.trade_nodes.forEach(tn => tn.x && addEntity("trade_node", tn.name, tn.id, this._pixelToLatLng(tn.x, tn.y)))
+        this.mapData.provinces.forEach(p => p.x && addEntity("province", p.name, p.id, this._pixelToLatLng(p.x, p.y)))
+        this.mapData.areas.forEach(a => {
+            const ll = this._polyCentroid(a.polygon_coordinates)
+            if (ll) addEntity("area", a.name, a.id, ll)
+        })
+        this.mapData.realms.forEach(r => {
+            if (r.capital_area) {
+                const ll = this._polyCentroid(r.capital_area.polygon_coordinates)
+                if (ll) addEntity("realm", r.name, r.id, ll)
+            }
         })
     }
 
-    _polyCentroid(coords) {
-        if (!coords?.length) return null
+    onSearch() {
+        const q = this._normalizeStr(this.searchTarget.value.trim())
+        if (q.length < 2) return this.closeSearch()
 
-        const n = coords.length
-        let xSum = 0, ySum = 0
-        for (const [nx, ny] of coords) {
-            xSum += nx
-            ySum += ny
+        const hits = this.allEntities.filter(e => e.searchName.includes(q)).slice(0, 30)
+        if (!hits.length) {
+            this.resultsTarget.innerHTML = this._noResultDiv()
+            this.resultsTarget.classList.remove("hidden")
+            return
         }
 
-        const [px, py] = this._normalizedToPixel(xSum / n, ySum / n)
-        return this._pixelToLatLng(px, py)
+        const icons = { sea: "J", area: "z", realm: "F", trade_node: "N", province: "t" }
+        const labels = { sea: "Seas", area: "Areas", realm: "Realms", trade_node: "Trade Nodes", province: "Provinces" }
+        const grouped = {}
+        hits.forEach(h => (grouped[h.type] ||= []).push(h))
+
+        let html = ""
+        for (const [type, items] of Object.entries(grouped)) {
+            html += this._searchResultHeader(icons[type], labels[type])
+            items.forEach(i => html += i.searchHtml)
+        }
+        this.resultsTarget.innerHTML = html + this._poweredByDiv()
+        this.resultsTarget.classList.remove("hidden")
+    }
+
+    closeSearch() {
+        this.resultsTarget.classList.add("hidden")
+    }
+
+    flyToResult(e) {
+        L.DomEvent.stopPropagation(e)
+        const d = e.currentTarget.dataset
+        const lat = parseFloat(d.lat), lng = parseFloat(d.lng), type = d.entityType, id = d.entityId
+
+        const zoom = {sea: -1, area: 0, realm: 0, trade_node: 0, province: 1}
+        this.map.flyTo([lat, lng], zoom[type] ?? 0, {duration: 0.6})
+
+        this.closeSearch()
+        this.searchTarget.value = ""
+
+        setTimeout(() => {
+            const layer = this.markerRegistry.get(`${type}_${id}`)
+            this._unpinAll()
+
+            if (layer) {
+                this._pin(layer)
+            } else if (type === 'realm') {
+                const realm = this.mapData.realms.find(r => r.id == id)
+                if (realm) {
+                    this._activePopup = L.popup({ className: 'card-tip', minWidth: 200 })
+                        .setLatLng([lat, lng])
+                        .setContent(this._popRealm(realm))
+                        .openOn(this.map)
+                }
+            }
+        }, 700)
     }
 
     // ═══════════════════════════════════════════
-    //  RENDER — MASTER
+    //  RENDERING
     // ═══════════════════════════════════════════
+    _getTooltipOptions() {
+        return {
+            direction: "top",
+            className: "card-tip",
+            opacity: 1,
+            sticky: false,
+            offset: [0, -4],
+            interactive: true, // Enables click events inside the tooltip
+            pane: 'popupPane'
+        }
+    }
 
     _renderAllLayers() {
         this.markerRegistry.clear()
@@ -217,605 +256,192 @@ export default class extends Controller {
     }
 
     _renderSeas() {
-        const g = this.layerGroups.seas
-        g.clearLayers()
-
-        for (const sea of this.mapData.seas) {
-            if (sea.x == null || sea.y == null) continue
-
-            const ll = this._pixelToLatLng(sea.x, sea.y)
-
-            const m = L.circle(ll, {
-                radius: 200,
-                stroke: false,
-                fillOpacity: 0,
-                interactive: true
-            })
-
-            m.bindTooltip(this._popSea(sea), {
-                direction: "top",
-                className: "card-tip",
-                opacity: 1,
-                sticky: false,
-                offset: [0, -4]
-            })
-
-            m.on('click', (e) => {
-                L.DomEvent.stopPropagation(e)
-                this._togglePin(m)
-            })
-
-            g.addLayer(m)
-            this.markerRegistry.set(`sea_${sea.id}`, m)
-        }
+        const g = this.layerGroups.seas; g.clearLayers()
+        this.mapData.seas.forEach(s => {
+            if (!s.x) return
+            const m = L.circle(this._pixelToLatLng(s.x, s.y), { radius: 200, stroke: false, fillOpacity: 0, interactive: true })
+            m.bindTooltip(this._popSea(s), this._getTooltipOptions())
+            m.on('click', (e) => { L.DomEvent.stopPropagation(e); this._togglePin(m); })
+            g.addLayer(m); this.markerRegistry.set(`sea_${s.id}`, m)
+        })
     }
 
     _renderAreas() {
-        const g = this.layerGroups.areas
+        const g = this.layerGroups.areas; g.clearLayers()
         const era = this.eraValue
-        g.clearLayers()
-
-        for (const area of this.mapData.areas) {
-            const latLngs = this._polyToLatLngs(area.polygon_coordinates)
-            if (!latLngs) continue
-
-            const poly = L.polygon(latLngs, {
-                stroke: false,
-                fillOpacity: 0,
-                interactive: true
-            })
-
-            poly.bindTooltip(this._popArea(area, era), {
-                direction: "top",
-                className: "card-tip",
-                opacity: 1,
-                sticky: false,
-                offset: [0, -4]
-            })
-
-            poly.on('click', (e) => {
-                L.DomEvent.stopPropagation(e)
-                this._togglePin(poly)
-            })
-
-            g.addLayer(poly)
-            this.markerRegistry.set(`area_${area.id}`, poly)
-        }
+        this.mapData.areas.forEach(a => {
+            const latLngs = this._polyToLatLngs(a.polygon_coordinates)
+            if (!latLngs) return
+            const p = L.polygon(latLngs, { stroke: false, fillOpacity: 0, interactive: true })
+            p.bindTooltip(this._popArea(a, era), this._getTooltipOptions())
+            p.on('click', (e) => { L.DomEvent.stopPropagation(e); this._togglePin(p); })
+            g.addLayer(p); this.markerRegistry.set(`area_${a.id}`, p)
+        })
     }
 
     _renderTradeNodes() {
-        const g = this.layerGroups.tradeNodes
-        g.clearLayers()
-
-        for (const tn of this.mapData.trade_nodes) {
-            if (tn.x == null || tn.y == null) continue
-
-            const ll = this._pixelToLatLng(tn.x, tn.y)
-
-            const m = L.circle(ll, {
-                radius: 60,
-                stroke: false,
-                fillOpacity: 0,
-                interactive: true
-            })
-
-            m.bindTooltip(this._popTradeNode(tn), {
-                direction: "top",
-                className: "card-tip",
-                opacity: 1,
-                sticky: false,
-                offset: [0, -4]
-            })
-
-            m.on('click', (e) => {
-                L.DomEvent.stopPropagation(e)
-                this._togglePin(m)
-            })
-
-            g.addLayer(m)
-            this.markerRegistry.set(`trade_node_${tn.id}`, m)
-        }
+        const g = this.layerGroups.tradeNodes; g.clearLayers()
+        this.mapData.trade_nodes.forEach(tn => {
+            if (!tn.x) return
+            const m = L.circle(this._pixelToLatLng(tn.x, tn.y), { radius: 60, stroke: false, fillOpacity: 0, interactive: true })
+            m.bindTooltip(this._popTradeNode(tn), this._getTooltipOptions())
+            m.on('click', (e) => { L.DomEvent.stopPropagation(e); this._togglePin(m); })
+            g.addLayer(m); this.markerRegistry.set(`trade_node_${tn.id}`, m)
+        })
     }
 
     _renderProvinces() {
-        const g = this.layerGroups.provinces
-        if (!g) return
-
-        g.clearLayers()
-
+        const g = this.layerGroups.provinces; if (!g) return; g.clearLayers()
         const era = this.eraValue
-
-        for (const p of this.mapData.provinces) {
-            if (p.x == null || p.y == null) continue
-
-            const owner = (era === 1618) ? p.owner_1618 : p.owner_1444
-
-            const eraSizeLevel = (era === 1618) ? p.size_1618 : p.size_1444
-            const width = (eraSizeLevel === "large") ? 75 : 60
-            const height = (eraSizeLevel === "large") ? 90 : 70
-            const HALF_W = width / 2
-
-            const sw = this._pixelToLatLng(p.x - HALF_W, p.y)
-            const ne = this._pixelToLatLng(p.x + HALF_W, p.y - height)
-
-            const rect = L.rectangle([sw, ne], {
-                stroke: 0,
-                fillOpacity: 0,
-                weight: p.has_port ? 2.5 : 1,
-            })
-
-            rect.bindTooltip(this._popProvince(p, era), {
-                direction: "top",
-                className: "card-tip",
-                opacity: 1,
-                sticky: false,
-                offset: [0, -4]
-            })
-
-            rect.on('click', (e) => {
-                L.DomEvent.stopPropagation(e)
-                this._togglePin(rect)
-            })
-
-            g.addLayer(rect)
-            this.markerRegistry.set(`province_${p.id}`, rect)
-        }
+        this.mapData.provinces.forEach(p => {
+            if (!p.x) return
+            const eraSize = (era === 1618) ? p.size_1618 : p.size_1444
+            const w = (eraSize === "large") ? 75 : 60, h = (eraSize === "large") ? 90 : 70
+            const sw = this._pixelToLatLng(p.x - (w/2), p.y)
+            const ne = this._pixelToLatLng(p.x + (w/2), p.y - h)
+            const rect = L.rectangle([sw, ne], { stroke: 0, fillOpacity: 0 })
+            rect.bindTooltip(this._popProvince(p, era), this._getTooltipOptions())
+            rect.on('click', (e) => { L.DomEvent.stopPropagation(e); this._togglePin(rect); })
+            g.addLayer(rect); this.markerRegistry.set(`province_${p.id}`, rect)
+        })
     }
 
-    // ═══════════════════════════════════════════
-    //  ERA TOGGLE
-    // ═══════════════════════════════════════════
     setEra({params: {era}}) {
-        const next = parseInt(era, 10)
-        if (next === this.eraValue) return
-
-        this._unpinAll()
-        this.eraValue = next
-
-        // Toggle active state using data attribute
-        if (next === 1444) {
-            this.era1444BtnTarget.dataset.active = ""
-            delete this.era1618BtnTarget.dataset.active
-        } else {
-            this.era1618BtnTarget.dataset.active = ""
-            delete this.era1444BtnTarget.dataset.active
-        }
-
-        this._setMapImage(next)
-
-        this._renderAreas()
-        this._renderProvinces()
+        const next = parseInt(era, 10); if (next === this.eraValue) return
+        this._unpinAll(); this.eraValue = next
+        this.era1444BtnTarget.toggleAttribute('data-active', next === 1444)
+        this.era1618BtnTarget.toggleAttribute('data-active', next === 1618)
+        this._overlays[1444].setOpacity(next === 1444 ? 1 : 0)
+        this._overlays[1618].setOpacity(next === 1618 ? 1 : 0)
+        this._renderAreas(); this._renderProvinces()
     }
 
     // ═══════════════════════════════════════════
-    //  SEARCH
+    //  PINNING
     // ═══════════════════════════════════════════
-    _buildSearchIndex() {
-        this.allEntities = []
-
-        const addPixel = (type, name, id, x, y) => {
-            const ll = this._pixelToLatLng(x, y)
-            // We store the normalized name now to avoid re-calculating on every keystroke
-            this.allEntities.push({
-                type,
-                name,
-                searchName: this._normalizeStr(name),
-                id,
-                latLng: ll
-            })
-        }
-
-        const addLatLng = (type, name, id, ll) => {
-            this.allEntities.push({
-                type,
-                name,
-                searchName: this._normalizeStr(name),
-                id,
-                latLng: ll
-            })
-        }
-
-        for (const s of this.mapData.seas) {
-            if (s.x != null && s.y != null) addPixel("sea", s.name, s.id, s.x, s.y)
-        }
-        for (const tn of this.mapData.trade_nodes) {
-            if (tn.x != null && tn.y != null) addPixel("trade_node", tn.name, tn.id, tn.x, tn.y)
-        }
-        for (const p of this.mapData.provinces) {
-            if (p.x != null && p.y != null) addPixel("province", p.name, p.id, p.x, p.y)
-        }
-
-        for (const a of this.mapData.areas) {
-            const ll = this._polyCentroid(a.polygon_coordinates)
-            if (ll) addLatLng("area", a.name, a.id, ll)
-        }
-        for (const r of this.mapData.realms) {
-            if (r.capital_area?.polygon_coordinates?.length) {
-                const ll = this._polyCentroid(r.capital_area.polygon_coordinates)
-                if (ll) addLatLng("realm", r.name, r.id, ll)
-            }
-        }
-    }
-
-    onSearch() {
-        if (!this.allEntities.length) return
-
-        // Normalize the user's input query
-        const q = this._normalizeStr(this.searchTarget.value.trim())
-
-        if (q.length < 2) {
-            this.resultsTarget.classList.add("hidden")
-            return
-        }
-
-        // Compare against the pre-normalized searchName
-        const hits = this.allEntities
-            .filter(e => e.searchName.includes(q))
-            .slice(0, 30)
-
-        if (!hits.length) {
-            this.resultsTarget.innerHTML = this._noResultDiv();
-            this.resultsTarget.classList.remove("hidden")
-            return
-        }
-
-        const icons = {
-            sea: "J",
-            area: "z",
-            realm: "F",
-            trade_node: "N",
-            province: "t"
-        }
-        const labels = {
-            sea: "Seas",
-            area: "Areas",
-            realm: "Realms",
-            trade_node: "Trade Nodes",
-            province: "Provinces"
-        }
-        const grouped = {}
-        for (const h of hits) (grouped[h.type] ||= []).push(h)
-
-        let html = ""
-        for (const [type, items] of Object.entries(grouped)) {
-            html += this._searchResultHeader(icons[type], labels[type])
-            for (const item of items) {
-                html += this._searchResultItem(item)
-            }
-        }
-        html += this._poweredByDiv()
-
-        this.resultsTarget.innerHTML = html
-        this.resultsTarget.classList.remove("hidden")
-    }
-
-    closeSearch() {
-        this.resultsTarget.classList.add("hidden")
-    }
-
-    _handleDocumentClick(e) {
-        if (this.hasSearchPanelTarget && !this.searchPanelTarget.contains(e.target)) {
-            this.closeSearch()
-        }
-    }
-
-    flyToResult(e) {
-        const el = e.currentTarget
-        const lat = parseFloat(el.dataset.lat)
-        const lng = parseFloat(el.dataset.lng)
-        const type = el.dataset.entityType
-        const id = el.dataset.entityId
-
-        const zoom = {sea: -1, area: 0, realm: 0, trade_node: 0, province: 1}
-        this.map.flyTo([lat, lng], zoom[type] ?? 0, {duration: 0.6})
-
-        const layer = this.markerRegistry.get(`${type}_${id}`)
-
-        setTimeout(() => {
-            if (layer) {
-                const pinTypes = ['area', 'province', 'trade_node', 'sea']
-                if (pinTypes.includes(type)) {
-                    this._unpinAll()
-                    this._pin(layer)
-                    this._pinnedLayer = layer
-                } else {
-                    layer.openPopup()
-                }
-            } else if (type === 'realm') {
-                const realmData = this.mapData.realms.find(r => r.id == id)
-                if (realmData) {
-                    L.popup()
-                        .setLatLng([lat, lng])
-                        .setContent(this._popRealm(realmData))
-                        .openOn(this.map)
-                }
-            }
-        }, 700)
-
-        this.closeSearch()
-        this.searchTarget.value = ""
-    }
-
-    // ═══════════════════════════════════════════
-    //  TOOLTIP PINNING
-    // ═══════════════════════════════════════════
-
     _togglePin(layer) {
-        if (this._pinnedLayer === layer) {
-            this._unpin(layer)
-            this._pinnedLayer = null
-        } else {
-            if (this._pinnedLayer) this._unpin(this._pinnedLayer)
-            this._pin(layer)
-            this._pinnedLayer = layer
-        }
+        if (this._pinnedLayer === layer) { this._unpinAll() }
+        else { this._unpinAll(); this._pin(layer) }
     }
 
     _pin(layer) {
-        const tooltip = layer.getTooltip()
-        if (!tooltip) return
-
+        const tooltip = layer.getTooltip(); if (!tooltip) return
+        this._pinnedLayer = layer
         layer.openTooltip()
-        tooltip.close = function () {
-            return this
+        tooltip.close = function () { return this } // Locking the tooltip open
+        const el = tooltip.getElement()
+        if (el) {
+            el.classList.add('pinned')
+            el.style.pointerEvents = 'auto' // Crucial for clicking links
         }
-
-        const el = tooltip.getElement()
-        if (el) el.classList.add('pinned')
-    }
-
-    _unpin(layer) {
-        const tooltip = layer.getTooltip()
-        if (!tooltip) return
-
-        const el = tooltip.getElement()
-        if (el) el.classList.remove('pinned')
-
-        delete tooltip.close
-        tooltip.close()
     }
 
     _unpinAll() {
         if (this._pinnedLayer) {
-            this._unpin(this._pinnedLayer)
+            const tooltip = this._pinnedLayer.getTooltip()
+            if (tooltip) {
+                const el = tooltip.getElement(); if (el) el.classList.remove('pinned')
+                delete tooltip.close
+                this._pinnedLayer.closeTooltip()
+            }
             this._pinnedLayer = null
         }
+        if (this._activePopup) { this.map.closePopup(this._activePopup); this._activePopup = null }
+    }
+
+    _handleDocumentClick(e) {
+        if (this.hasSearchPanelTarget && !this.searchPanelTarget.contains(e.target)) this.closeSearch()
     }
 
     // ═══════════════════════════════════════════
-    // HTML Builders
+    //  HTML BUILDERS
     // ═══════════════════════════════════════════
+    _entityLink(type, id, name) {
+        const ent = this.entitiesByUid[`${type}_${id}`]
+        if (!ent) return this._esc(name)
+        // Mousedown ensures navigation fires BEFORE the map.click unpins the tooltip
+        return `<span class="text-accent underline cursor-pointer font-bold" 
+                      data-action="mousedown->map#flyToResult" 
+                      data-lat="${ent.latLng.lat}" data-lng="${ent.latLng.lng}" 
+                      data-entity-type="${type}" data-entity-id="${id}">${this._esc(name)}</span>`
+    }
+
     _popArea(a, era) {
-        const r = (parseInt(era, 10) === 1444) ? a.religion_1444 : a.religion_1618;
-        const tagClass = "shrink-0 py-1 px-2 rounded text-[10px] font-semibold uppercase tracking-wide shadow-sm";
-
-        // Identity asset (Religion icon or color dot)
-        let identityAsset = "";
-        if (r?.icon_base64) {
-            identityAsset = `<img src="${r.icon_base64}" class="w-12 h-12 object-contain" />`;
-        } else if (r?.color) {
-            identityAsset = `<div class="w-4 h-4 rounded-full mr-2 mb-2 shadow-sm" style="background:${r.color}"></div>`;
-        }
-
-        const tags = [];
-        if (a.is_electoral_area) {
-            tags.push(`<span class="${tagClass} bg-accent/10 border border-accent/30 text-accent">⚜ Electoral</span>`);
-        }
-
+        const r = (era === 1444) ? a.religion_1444 : a.religion_1618
         return `<div class="p-2.5 min-w-45 relative">
-            <div class="flex items-center gap-2">
-                <span class="font-europa text-text-muted text-lg leading-none">z</span>
-                <div class="text-lg font-bold leading-tight text-area">
-                    ${this._esc(a.name)}
-                </div>
+            <div class="flex items-center gap-2"><span class="font-europa text-text-muted text-lg">z</span><div class="text-lg font-bold text-area">${this._esc(a.name)}</div></div>
+            <div class="mt-1.5 text-sm">
+                <div><span class="text-text-muted">Religion:</span> ${r ? this._esc(r.name) : "None"}</div>
+                <div><span class="text-text-muted">Provinces:</span> ${a.provinces}</div>
             </div>
-
-            <div class="mt-1.5 flex flex-col gap-0.5">
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Religion:</span>
-                    <span>${r ? this._esc(r.name) : "None"}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Group:</span>
-                    <span class="capitalize">${this._esc(r?.group || "None")}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Provinces:</span>
-                    <span>${a.provinces}</span>
-                </div>
-            </div>
-
-            ${tags.length ? `<div class="flex gap-1.5 mt-1.5">${tags.join("")}</div>` : ""}
-
-            <div class="absolute bottom-1 right-1 line-height-0">
-                ${identityAsset}
-            </div>
-        </div>`;
+            ${r?.icon_base64 ? `<div class="absolute bottom-1 right-1"><img src="${r.icon_base64}" class="w-10 h-auto" /></div>` : ""}
+        </div>`
     }
 
     _popProvince(p, era) {
-        const owner = (parseInt(era, 10) === 1618) ? p.owner_1618 : p.owner_1444;
-        const size = (parseInt(era, 10) === 1618) ? p.size_1618 : p.size_1444;
-        const shield = owner ? this.realmShields[owner.id] : null;
-        const tagClass = "shrink-0 py-1 px-2 rounded text-[10px] font-semibold uppercase tracking-wide shadow-sm";
-
-        const tags = [];
-        if (p.has_port) tags.push(`<span class="${tagClass} bg-info/12 border border-info/30 text-info">⚓ Port</span>`);
-        if (p.is_gold_province) tags.push(`<span class="${tagClass} bg-warning/10 border border-warning/35 text-warning">💰 Gold</span>`);
-        if (p.is_island_province) tags.push(`<span class="${tagClass} bg-success/12 border border-success/30 text-success">🏝️ Island</span>`);
-
+        const owner = (era === 1618) ? p.owner_1618 : p.owner_1444
+        const shield = owner ? this.realmShields[owner.id] : null
         return `<div class="p-2.5 min-w-45 relative">
-            <div class="flex items-center gap-2">
-                <span class="font-europa text-text-muted text-lg leading-none">t</span>
-                <div class="text-lg font-bold leading-tight text-province">
-                    ${this._esc(p.name)}
-                </div>
+            <div class="flex items-center gap-2"><span class="font-europa text-text-muted text-lg">t</span><div class="text-lg font-bold text-province">${this._esc(p.name)}</div></div>
+            <div class="mt-1.5 text-sm">
+                <div><span class="text-text-muted">Area:</span> ${this._entityLink("area", p.area?.id, p.area?.name)}</div>
+                <div><span class="text-text-muted">Owner:</span> ${owner ? this._entityLink("realm", owner.id, owner.name) : "Uncolonized"}</div>
             </div>
-            <div class="mt-1.5 flex flex-col gap-0.5">
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Area:</span>
-                    <span>${this._esc(p.area?.name || "None")}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Owner:</span>
-                    <span class="capitalize">${owner ? this._esc(owner.name) : "Uncolonized"}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Size:</span>
-                    <span class="capitalize">${this._esc(size || "None")}</span>
-                </div>
-            </div>
-            
-            ${tags.length ? `<div class="flex gap-1.5 mt-1.5">${tags.join("")}</div>` : ""}
-
-            <div class="absolute bottom-1 right-1 line-height-0">
-                ${shield ? `<img src="${shield}" class="w-12 h-12 object-contain" />` : ""}
-            </div>
-        </div>`;
+            ${shield ? `<div class="absolute bottom-1 right-1"><img src="${shield}" class="w-10 h-auto" /></div>` : ""}
+        </div>`
     }
 
     _popRealm(r) {
-        const era = parseInt(this.eraValue, 10);
-        const tax_income = (era === 1444) ? r.tax_income_1444 : r.tax_income_1618;
-        const shield = this.realmShields[r.id];
-
+        const era = this.eraValue
+        const tax = (era === 1444) ? r.tax_income_1444 : r.tax_income_1618
+        const provinces = (era === 1444 ? r.provinces_1444 : r.provinces_1618).map(p => this._entityLink("province", p.id, p.name)).join(', ')
         return `<div class="p-2.5 min-w-45 relative">
-            <div class="flex items-center gap-2">
-                <span class="font-europa text-text-muted text-lg leading-none">F</span>
-                <div class="text-lg font-bold leading-tight text-realm">
-                    ${this._esc(r.name)}
-                </div>
-            </div>
-
-            <div class="mt-1.5 flex flex-col gap-0.5">
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Capital Area:</span>
-                    <span>${this._esc(r.capital_area?.name || "None")}</span>
-                </div>
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Tax Income:</span>
-                    <div class="flex items-center gap-1">
-                        <span>${tax_income || 0}</span>
-                        <span class="font-europa text-xs opacity-70">D</span>
+            <div class="flex items-center gap-2"><span class="font-europa text-text-muted text-lg">F</span><div class="text-lg font-bold text-realm">${this._esc(r.name)}</div></div>
+            <div class="mt-1.5 text-sm">
+                <div><span class="text-text-muted">Capital Area:</span> ${this._entityLink("area", r.capital_area?.id, r.capital_area?.name)}</div>
+                <div><span class="text-text-muted">Tax value:</span> ${tax || 0} <span class="font-europa">D</span></div>
+                
+                <div class="flex items-start gap-1.5 text-sm text-text-primary pr-14">
+                    <span class="text-text-muted whitespace-nowrap">Provinces:</span>
+                    <div class="leading-tight text-base">
+                        ${provinces}
                     </div>
                 </div>
             </div>
-
-            <div class="absolute bottom-1 right-1 line-height-0">
-                ${shield ? `<img src="${shield}" class="w-12 h-12 object-contain" />` : ""}
-            </div>
-        </div>`;
+            ${this.realmShields[r.id] ? `<div class="absolute bottom-1 right-1"><img src="${this.realmShields[r.id]}" class="w-12 h-auto" /></div>` : ""}
+        </div>`
     }
 
     _popSea(s) {
-        const tagClass = "shrink-0 py-1 px-2 rounded text-[10px] font-semibold uppercase tracking-wide shadow-sm";
-        const tag = `<span class="${tagClass} bg-info/12 border border-info/30 text-info">🌊 Open Sea</span>`;
-
         return `<div class="p-2.5 min-w-45 relative">
-            <div class="flex items-center gap-2">
-                <span class="font-europa text-text-muted text-lg leading-none">J</span>
-                <div class="text-lg font-bold leading-tight text-sea">
-                    ${this._esc(s.name)}
-                </div>
-            </div>
-
-            <div class="mt-1.5 flex flex-col gap-0.5">
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Protection:</span>
-                    <span>${s.trade_protection_slots ?? "0"} Slots</span>
-                </div>
-            </div>
-            
-            <div class="flex gap-1.5 mt-1.5">${tag}</div>
-
-            <div class="absolute bottom-1 right-1 opacity-20 text-4xl select-none leading-none">
-                🌊
-            </div>
-        </div>`;
+            <div class="flex items-center gap-2"><span class="font-europa text-text-muted text-lg">J</span><div class="text-lg font-bold text-sea">${this._esc(s.name)}</div></div>
+            <div class="mt-1.5 text-sm"><div><span class="text-text-muted">Protection Slots:</span> ${s.trade_protection_slots ?? 0}</div></div>
+        </div>`
     }
 
     _popTradeNode(tn) {
-        const isMaritime = tn.is_maritime;
-        const icon = isMaritime ? "⚓" : "🏔";
-        const label = isMaritime ? "Maritime" : "Inland";
-
-        const tagClass = "shrink-0 py-1 px-2 rounded text-[10px] font-semibold uppercase tracking-wide shadow-sm";
-        const tagStyle = isMaritime
-            ? "bg-info/12 border border-info/30 text-info"
-            : "bg-warning/10 border border-warning/35 text-warning";
-
-        const tag = `<span class="${tagClass} ${tagStyle}">${icon} ${label}</span>`;
-
         return `<div class="p-2.5 min-w-45 relative">
-            <div class="flex items-center gap-2">
-                <span class="font-europa text-text-muted text-lg leading-none">N</span>
-                <div class="text-lg font-bold leading-tight text-tradenode">
-                    ${this._esc(tn.name)}
-                </div>
-            </div>
-
-            <div class="mt-1.5 flex flex-col gap-0.5">
-                <div class="flex items-center gap-1.5 text-sm text-text-primary">
-                    <span class="text-text-muted">Location:</span>
-                    <span>Trade Center</span>
-                </div>
-            </div>
-
-            <div class="flex gap-1.5 mt-1.5">${tag}</div>
-
-            <div class="absolute bottom-1 right-1 opacity-20 text-4xl select-none leading-none">
-                ${icon}
-            </div>
-        </div>`;
+            <div class="flex items-center gap-2"><span class="font-europa text-text-muted text-lg">N</span><div class="text-lg font-bold text-tradenode">${this._esc(tn.name)}</div></div>
+            <div class="mt-1.5 text-sm"><div><span class="text-text-muted">Type:</span> ${tn.is_maritime ? 'Maritime' : 'Inland'}</div></div>
+        </div>`
     }
 
-    _noResultDiv() {
-        return '<div class="p-4 text-center text-sm text-text-disabled">No results found</div>';
+    // ═══════════════════════════════════════════
+    //  UTILITIES
+    // ═══════════════════════════════════════════
+    _pixelToLatLng(x, y) { return this.map.unproject([x, y], 0) }
+    _normalizedToPixel(nx, ny) { return [(nx / 1000) * this.imageWidthValue, (ny / 1000) * this.imageHeightValue] }
+    _polyToLatLngs(coords) { return coords?.map(([nx, ny]) => this._pixelToLatLng(...this._normalizedToPixel(nx, ny))) }
+    _polyCentroid(coords) {
+        if (!coords?.length) return null; let x=0,y=0;
+        coords.forEach(c => {x+=c[0]; y+=c[1]});
+        return this._pixelToLatLng(...this._normalizedToPixel(x/coords.length, y/coords.length))
     }
-
-    _searchResultHeader(icon, label) {
-        return `<div class="py-2.5 px-3 text-sm font-bold bg-search-header text-on-search-header">
-            <span class="font-europa">${icon}</span>
-            <span class="uppercase">${label}</span>
-        </div>`;
-    }
-
-    _searchResultItem(item) {
-        return `<button class="block w-full py-2 px-3 pl-7 bg-transparent border-none text-m text-left cursor-pointer transition-colors duration-100 hover:bg-surface-hover"
-               style="color:var(--color-text-secondary)"
-               data-action="click->map#flyToResult"
-               data-lat="${item.latLng.lat}" data-lng="${item.latLng.lng}"
-               data-entity-type="${item.type}"
-               data-entity-id="${item.id}">${this._esc(item.name)}</button>`
-    }
-
-    _poweredByDiv() {
-        return `<div class="relative py-2 px-2 flex items-center justify-center gap-1 text-sm text-text-muted" 
-                     style="border-top:1px solid var(--color-border-subtle); background: rgba(0,0,0,0.05)">
-            <a href="https://board-law.com/" target="_blank" class="absolute left-3 hover:opacity-80 transition-opacity">
-                <img src="https://board-law.com/assets/img/logo.svg" alt="Board Law" class="w-6 h-auto" />
-            </a>
-            <span>Powered by</span>
-            <a href="https://board-law.com/" target="_blank" class="no-underline hover:opacity-80 transition-opacity">
-                <span class="font-bold">Board Law</span>
-            </a>
-        </div>`;
-    }
-
-// ═══════════════════════════════════════════
-//  UTILITIES
-// ═══════════════════════════════════════════
-    _esc(s) {
-        if (!s) return ""
-        const el = document.createElement("span")
-        el.textContent = s
-        return el.innerHTML
-    }
-
-    _normalizeStr(str) {
-        return str
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase();
-    }
+    _esc(s) { const e = document.createElement("span"); e.textContent = s; return e.innerHTML }
+    _normalizeStr(s) { return s? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() : "" }
+    _searchResultItem(i) { return `<button class="block w-full py-2 px-3 pl-7 text-left cursor-pointer hover:bg-surface-hover bg-transparent border-none" data-action="click->map#flyToResult" data-lat="${i.latLng.lat}" data-lng="${i.latLng.lng}" data-entity-type="${i.type}" data-entity-id="${i.id}">${this._esc(i.name)}</button>` }
+    _searchResultHeader(i, l) { return `<div class="py-2 px-3 text-sm font-bold bg-search-header text-on-search-header uppercase"><span class="font-europa">${i}</span> ${l}</div>` }
+    _noResultDiv() { return '<div class="p-4 text-center text-sm text-text-disabled">No results found</div>' }
+    _poweredByDiv() { return `<div class="py-2 text-center text-xs opacity-50 border-t border-white/10 mt-1">Powered by Board Law</div>` }
 }
+

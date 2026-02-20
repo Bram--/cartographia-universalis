@@ -1,5 +1,5 @@
 class MapController < ApplicationController
-  before_action :verify_internal_request, only: [ :data ]
+  before_action :verify_internal_request, only: [:data]
 
   def index; end
 
@@ -70,7 +70,13 @@ class MapController < ApplicationController
           id: r.capital_area.id,
           name: r.capital_area.name,
           polygon_coordinates: r.capital_area.polygon_coordinates
-        } : nil
+        } : nil,
+        provinces_1444: r.provinces_1444.map do |province|
+          { id: province.id, name: province.name }
+        end,
+        provinces_1618: r.provinces_1618.map do |province|
+          { id: province.id, name: province.name }
+        end
       }
     end
   end
@@ -102,8 +108,8 @@ class MapController < ApplicationController
         is_gold_province: p.is_gold_province,
         is_island_province: p.is_island_province,
         area: p.area ? { id: p.area.id, name: p.area.name } : nil,
-        owner_1444: p.owner_realm_1444 ? { id: p.owner_realm_1444.id, name: p.owner_realm_1444.name } : nil,
-        owner_1618: p.owner_realm_1618 ? { id: p.owner_realm_1618.id, name: p.owner_realm_1618.name } : nil
+        owner_1444: p.owner_realm_1444&.map { |o| { id: 0.id, name: o.name } } || nil,
+        owner_1618: p.owner_realm_1618&.map { |o| { id: o.id, name: o.name } } || nil
       }
     end
   end
