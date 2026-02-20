@@ -64,7 +64,7 @@ export default class extends Controller {
             maxZoom: 2,
             zoomSnap: 0.25,
             zoomDelta: 0.5,
-            zoomAnimation: false,
+            zoomAnimation: true,
             attributionControl: false,
             zoomControl: false
         })
