@@ -4,7 +4,7 @@ export default class extends Controller {
     static targets = [
         "container", "search", "results", "searchPanel",
         "loading", "loadingText",
-        "era1444Btn", "era1618Btn"
+        "era1444Btn", "era1618Btn", "religionsBtn"
     ]
 
     static values = {
@@ -87,10 +87,16 @@ export default class extends Controller {
 
         this._overlays = {}
         if (this.image1444Value) {
-            this._overlays[1444] = L.imageOverlay(this.image1444Value, this.imageBounds, {...overlayOpts, opacity: this.eraValue === 1444 ? 1 : 0}).addTo(this.map)
+            this._overlays[1444] = L.imageOverlay(this.image1444Value, this.imageBounds, {
+                ...overlayOpts,
+                opacity: this.eraValue === 1444 ? 1 : 0
+            }).addTo(this.map)
         }
         if (this.image1618Value) {
-            this._overlays[1618] = L.imageOverlay(this.image1618Value, this.imageBounds, {...overlayOpts, opacity: this.eraValue === 1618 ? 1 : 0}).addTo(this.map)
+            this._overlays[1618] = L.imageOverlay(this.image1618Value, this.imageBounds, {
+                ...overlayOpts,
+                opacity: this.eraValue === 1618 ? 1 : 0
+            }).addTo(this.map)
         }
 
         this.map.fitBounds(this.imageBounds)
@@ -99,7 +105,8 @@ export default class extends Controller {
             seas: L.layerGroup().addTo(this.map),
             areas: L.layerGroup().addTo(this.map),
             tradeNodes: L.layerGroup().addTo(this.map),
-            provinces: L.layerGroup().addTo(this.map)
+            provinces: L.layerGroup().addTo(this.map),
+            religions: L.layerGroup().addTo(this.map)
         }
     }
 
@@ -109,7 +116,7 @@ export default class extends Controller {
     async _loadData() {
         try {
             this.setLoadingText("Loading map data…")
-            const res = await fetch(this.urlValue, { headers: { "X-Internal-App-ID": this.internalAppIdValue } });
+            const res = await fetch(this.urlValue, {headers: {"X-Internal-App-ID": this.internalAppIdValue}});
             if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
             this.mapData = await res.json()
@@ -185,8 +192,20 @@ export default class extends Controller {
             return
         }
 
-        const icons = { sea: "J", area: "z", realm: "F", trade_node: "N", province: "t" }
-        const labels = { sea: "Seas", area: "Areas", realm: "Realms", trade_node: "Trade Nodes", province: "Provinces" }
+        const icons = {
+            sea: "J",
+            area: "z",
+            realm: "F",
+            trade_node: "N",
+            province: "t"
+        }
+        const labels = {
+            sea: "Seas",
+            area: "Areas",
+            realm: "Realms",
+            trade_node: "Trade Nodes",
+            province: "Provinces"
+        }
         const grouped = {}
         hits.forEach(h => (grouped[h.type] ||= []).push(h))
 
@@ -206,7 +225,8 @@ export default class extends Controller {
     flyToResult(e) {
         L.DomEvent.stopPropagation(e)
         const d = e.currentTarget.dataset
-        const lat = parseFloat(d.lat), lng = parseFloat(d.lng), type = d.entityType, id = d.entityId
+        const lat = parseFloat(d.lat), lng = parseFloat(d.lng),
+            type = d.entityType, id = d.entityId
 
         const zoom = {sea: -1, area: 0, realm: 0, trade_node: 0, province: 1}
         this.map.flyTo([lat, lng], zoom[type] ?? 0, {duration: 0.6})
@@ -223,7 +243,10 @@ export default class extends Controller {
             } else if (type === 'realm') {
                 const realm = this.mapData.realms.find(r => r.id == id)
                 if (realm) {
-                    this._activePopup = L.popup({ className: 'card-tip', minWidth: 200 })
+                    this._activePopup = L.popup({
+                        className: 'card-tip',
+                        minWidth: 200
+                    })
                         .setLatLng([lat, lng])
                         .setContent(this._popRealm(realm))
                         .openOn(this.map)
@@ -253,82 +276,176 @@ export default class extends Controller {
         this._renderSeas()
         this._renderTradeNodes()
         this._renderProvinces()
+        this._renderReligions()
     }
 
     _renderSeas() {
-        const g = this.layerGroups.seas; g.clearLayers()
+        const g = this.layerGroups.seas;
+        g.clearLayers()
         this.mapData.seas.forEach(s => {
             if (!s.x) return
-            const m = L.circle(this._pixelToLatLng(s.x, s.y), { radius: 200, stroke: false, fillOpacity: 0, interactive: true })
+            const m = L.circle(this._pixelToLatLng(s.x, s.y), {
+                radius: 200,
+                stroke: false,
+                fillOpacity: 0,
+                interactive: true
+            })
             m.bindTooltip(this._popSea(s), this._getTooltipOptions())
-            m.on('click', (e) => { L.DomEvent.stopPropagation(e); this._togglePin(m); })
-            g.addLayer(m); this.markerRegistry.set(`sea_${s.id}`, m)
+            m.on('click', (e) => {
+                L.DomEvent.stopPropagation(e);
+                this._togglePin(m);
+            })
+            g.addLayer(m);
+            this.markerRegistry.set(`sea_${s.id}`, m)
         })
     }
 
     _renderAreas() {
-        const g = this.layerGroups.areas; g.clearLayers()
+        const g = this.layerGroups.areas;
+        g.clearLayers()
         const era = this.eraValue
         this.mapData.areas.forEach(a => {
             const latLngs = this._polyToLatLngs(a.polygon_coordinates)
             if (!latLngs) return
-            const p = L.polygon(latLngs, { stroke: false, fillOpacity: 0, interactive: true })
+            const p = L.polygon(latLngs, {
+                stroke: false,
+                fillOpacity: 0,
+                interactive: true
+            })
             p.bindTooltip(this._popArea(a, era), this._getTooltipOptions())
-            p.on('click', (e) => { L.DomEvent.stopPropagation(e); this._togglePin(p); })
-            g.addLayer(p); this.markerRegistry.set(`area_${a.id}`, p)
+            p.on('click', (e) => {
+                L.DomEvent.stopPropagation(e);
+                this._togglePin(p);
+            })
+            g.addLayer(p);
+            this.markerRegistry.set(`area_${a.id}`, p)
         })
     }
 
     _renderTradeNodes() {
-        const g = this.layerGroups.tradeNodes; g.clearLayers()
+        const g = this.layerGroups.tradeNodes;
+        g.clearLayers()
         this.mapData.trade_nodes.forEach(tn => {
             if (!tn.x) return
-            const m = L.circle(this._pixelToLatLng(tn.x, tn.y), { radius: 60, stroke: false, fillOpacity: 0, interactive: true })
+            const m = L.circle(this._pixelToLatLng(tn.x, tn.y), {
+                radius: 60,
+                stroke: false,
+                fillOpacity: 0,
+                interactive: true
+            })
             m.bindTooltip(this._popTradeNode(tn), this._getTooltipOptions())
-            m.on('click', (e) => { L.DomEvent.stopPropagation(e); this._togglePin(m); })
-            g.addLayer(m); this.markerRegistry.set(`trade_node_${tn.id}`, m)
+            m.on('click', (e) => {
+                L.DomEvent.stopPropagation(e);
+                this._togglePin(m);
+            })
+            g.addLayer(m);
+            this.markerRegistry.set(`trade_node_${tn.id}`, m)
         })
     }
 
     _renderProvinces() {
-        const g = this.layerGroups.provinces; if (!g) return; g.clearLayers()
+        const g = this.layerGroups.provinces;
+        if (!g) return;
+        g.clearLayers()
         const era = this.eraValue
         this.mapData.provinces.forEach(p => {
             if (!p.x) return
             const eraSize = (era === 1618) ? p.size_1618 : p.size_1444
-            const w = (eraSize === "large") ? 75 : 60, h = (eraSize === "large") ? 90 : 70
-            const sw = this._pixelToLatLng(p.x - (w/2), p.y)
-            const ne = this._pixelToLatLng(p.x + (w/2), p.y - h)
-            const rect = L.rectangle([sw, ne], { stroke: 0, fillOpacity: 0 })
+            const w = (eraSize === "large") ? 75 : 60,
+                h = (eraSize === "large") ? 90 : 70
+            const sw = this._pixelToLatLng(p.x - (w / 2), p.y)
+            const ne = this._pixelToLatLng(p.x + (w / 2), p.y - h)
+            const rect = L.rectangle([sw, ne], {stroke: 0, fillOpacity: 0})
             rect.bindTooltip(this._popProvince(p, era), this._getTooltipOptions())
-            rect.on('click', (e) => { L.DomEvent.stopPropagation(e); this._togglePin(rect); })
-            g.addLayer(rect); this.markerRegistry.set(`province_${p.id}`, rect)
+            rect.on('click', (e) => {
+                L.DomEvent.stopPropagation(e);
+                this._togglePin(rect);
+            })
+            g.addLayer(rect);
+            this.markerRegistry.set(`province_${p.id}`, rect)
         })
     }
 
+    _renderReligions() {
+        const g = this.layerGroups.religions;
+        if (!g) return;
+        g.clearLayers();
+
+        const era = this.eraValue;
+        this.mapData.areas.forEach(a => {
+            const r = (era === 1444) ? a.religion_1444 : a.religion_1618;
+            if (!r) return;
+
+            const latLngs = this._polyToLatLngs(a.polygon_coordinates);
+            if (!latLngs) return;
+
+            const color = r.color || "#444444";
+
+            L.polygon(latLngs, {
+                stroke: true,
+                color: color,
+                weight: 2,
+                opacity: 1,
+                fillColor: color,
+                fillOpacity: 0.7,
+                interactive: false
+            }).addTo(g);
+        });
+
+        if (!this.religionsBtnTarget.hasAttribute('data-active')) {
+            this.map.removeLayer(g);
+        }
+    }
+
     setEra({params: {era}}) {
-        const next = parseInt(era, 10); if (next === this.eraValue) return
-        this._unpinAll(); this.eraValue = next
+        const next = parseInt(era, 10);
+        if (next === this.eraValue) return
+        this._unpinAll();
+        this.eraValue = next
         this.era1444BtnTarget.toggleAttribute('data-active', next === 1444)
         this.era1618BtnTarget.toggleAttribute('data-active', next === 1618)
         this._overlays[1444].setOpacity(next === 1444 ? 1 : 0)
         this._overlays[1618].setOpacity(next === 1618 ? 1 : 0)
-        this._renderAreas(); this._renderProvinces()
+        this._renderAreas()
+        this._renderProvinces()
+        this._renderReligions();
+    }
+
+    toggleReligions() {
+        const g = this.layerGroups.religions;
+        if (this.map.hasLayer(g)) {
+            this.religionsBtnTarget.toggleAttribute('data-active', false)
+            this.religionsBtnTarget.innerHTML = "Show Religions"
+
+            this.map.removeLayer(g);
+        } else {
+            this.religionsBtnTarget.toggleAttribute('data-active', true)
+            console.log(this.religionsBtnTarget.getAttribute('data-active'))
+            this.religionsBtnTarget.innerHTML = "Hide Religions"
+            this.map.addLayer(g);
+        }
     }
 
     // ═══════════════════════════════════════════
     //  PINNING
     // ═══════════════════════════════════════════
     _togglePin(layer) {
-        if (this._pinnedLayer === layer) { this._unpinAll() }
-        else { this._unpinAll(); this._pin(layer) }
+        if (this._pinnedLayer === layer) {
+            this._unpinAll()
+        } else {
+            this._unpinAll();
+            this._pin(layer)
+        }
     }
 
     _pin(layer) {
-        const tooltip = layer.getTooltip(); if (!tooltip) return
+        const tooltip = layer.getTooltip();
+        if (!tooltip) return
         this._pinnedLayer = layer
         layer.openTooltip()
-        tooltip.close = function () { return this } // Locking the tooltip open
+        tooltip.close = function () {
+            return this
+        } // Locking the tooltip open
         const el = tooltip.getElement()
         if (el) {
             el.classList.add('pinned')
@@ -340,13 +457,17 @@ export default class extends Controller {
         if (this._pinnedLayer) {
             const tooltip = this._pinnedLayer.getTooltip()
             if (tooltip) {
-                const el = tooltip.getElement(); if (el) el.classList.remove('pinned')
+                const el = tooltip.getElement();
+                if (el) el.classList.remove('pinned')
                 delete tooltip.close
                 this._pinnedLayer.closeTooltip()
             }
             this._pinnedLayer = null
         }
-        if (this._activePopup) { this.map.closePopup(this._activePopup); this._activePopup = null }
+        if (this._activePopup) {
+            this.map.closePopup(this._activePopup);
+            this._activePopup = null
+        }
     }
 
     _handleDocumentClick(e) {
@@ -429,19 +550,52 @@ export default class extends Controller {
     // ═══════════════════════════════════════════
     //  UTILITIES
     // ═══════════════════════════════════════════
-    _pixelToLatLng(x, y) { return this.map.unproject([x, y], 0) }
-    _normalizedToPixel(nx, ny) { return [(nx / 1000) * this.imageWidthValue, (ny / 1000) * this.imageHeightValue] }
-    _polyToLatLngs(coords) { return coords?.map(([nx, ny]) => this._pixelToLatLng(...this._normalizedToPixel(nx, ny))) }
-    _polyCentroid(coords) {
-        if (!coords?.length) return null; let x=0,y=0;
-        coords.forEach(c => {x+=c[0]; y+=c[1]});
-        return this._pixelToLatLng(...this._normalizedToPixel(x/coords.length, y/coords.length))
+    _pixelToLatLng(x, y) {
+        return this.map.unproject([x, y], 0)
     }
-    _esc(s) { const e = document.createElement("span"); e.textContent = s; return e.innerHTML }
-    _normalizeStr(s) { return s? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() : "" }
-    _searchResultItem(i) { return `<button class="block w-full py-2 px-3 pl-7 text-left cursor-pointer hover:bg-surface-hover bg-transparent border-none" data-action="click->map#flyToResult" data-lat="${i.latLng.lat}" data-lng="${i.latLng.lng}" data-entity-type="${i.type}" data-entity-id="${i.id}">${this._esc(i.name)}</button>` }
-    _searchResultHeader(i, l) { return `<div class="py-2 px-3 text-sm font-bold bg-search-header text-on-search-header uppercase"><span class="font-europa">${i}</span> ${l}</div>` }
-    _noResultDiv() { return '<div class="p-4 text-center text-sm text-text-disabled">No results found</div>' }
-    _poweredByDiv() { return `<div class="py-2 text-center text-xs opacity-50 border-t border-white/10 mt-1">Powered by Board Law</div>` }
+
+    _normalizedToPixel(nx, ny) {
+        return [(nx / 1000) * this.imageWidthValue, (ny / 1000) * this.imageHeightValue]
+    }
+
+    _polyToLatLngs(coords) {
+        return coords?.map(([nx, ny]) => this._pixelToLatLng(...this._normalizedToPixel(nx, ny)))
+    }
+
+    _polyCentroid(coords) {
+        if (!coords?.length) return null;
+        let x = 0, y = 0;
+        coords.forEach(c => {
+            x += c[0];
+            y += c[1]
+        });
+        return this._pixelToLatLng(...this._normalizedToPixel(x / coords.length, y / coords.length))
+    }
+
+    _esc(s) {
+        const e = document.createElement("span");
+        e.textContent = s;
+        return e.innerHTML
+    }
+
+    _normalizeStr(s) {
+        return s ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() : ""
+    }
+
+    _searchResultItem(i) {
+        return `<button class="block w-full py-2 px-3 pl-7 text-left cursor-pointer hover:bg-surface-hover bg-transparent border-none" data-action="click->map#flyToResult" data-lat="${i.latLng.lat}" data-lng="${i.latLng.lng}" data-entity-type="${i.type}" data-entity-id="${i.id}">${this._esc(i.name)}</button>`
+    }
+
+    _searchResultHeader(i, l) {
+        return `<div class="py-2 px-3 text-sm font-bold bg-search-header text-on-search-header uppercase"><span class="font-europa">${i}</span> ${l}</div>`
+    }
+
+    _noResultDiv() {
+        return '<div class="p-4 text-center text-sm text-text-disabled">No results found</div>'
+    }
+
+    _poweredByDiv() {
+        return `<div class="py-2 text-center text-xs opacity-50 border-t border-white/10 mt-1">Powered by Board Law</div>`
+    }
 }
 
