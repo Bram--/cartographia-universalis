@@ -115,12 +115,21 @@ export default class extends Controller {
     // ═══════════════════════════════════════════
     async _loadData() {
         try {
-            this.setLoadingText("Loading map data…")
-            const res = await fetch(this.urlValue, {headers: {"X-Internal-App-ID": this.internalAppIdValue}});
-            if (!res.ok) throw new Error(`HTTP ${res.status}`)
+            this.setLoadingText("Loading assets…")
 
-            this.mapData = await res.json()
+            // Gather images to preload
+            const imageUrls = [this.image1444Value, this.image1618Value].filter(u => !!u)
+
+            // Parallel fetch of Map Data and Map Images
+            const [response] = await Promise.all([
+                fetch(this.urlValue, {headers: {"X-Internal-App-ID": this.internalAppIdValue}}),
+                this._preloadImages(imageUrls)
+            ]);
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
             this.setLoadingText("Processing data…")
+            this.mapData = await response.json()
 
             this._buildShieldLookup()
             this._buildSearchIndex()
@@ -130,6 +139,19 @@ export default class extends Controller {
             console.error("[map] load failed:", err)
             this.setLoadingText("Failed to load map data. Please refresh.")
         }
+    }
+
+    // Preload image utility
+    _preloadImages(urls) {
+        const promises = urls.map(url => {
+            return new Promise((resolve) => {
+                const img = new Image()
+                img.onload = () => resolve(url)
+                img.onerror = () => resolve(null) // Resolve anyway to not block app
+                img.src = url
+            })
+        })
+        return Promise.all(promises)
     }
 
     setLoadingText(t) {
@@ -148,6 +170,7 @@ export default class extends Controller {
             if (r.shield_base64) this.realmShields[r.id] = r.shield_base64
         }
     }
+
 
     // ═══════════════════════════════════════════
     //  SEARCH & INDEXING
