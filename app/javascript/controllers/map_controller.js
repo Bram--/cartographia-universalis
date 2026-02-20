@@ -502,14 +502,31 @@ export default class extends Controller {
     _popProvince(p, era) {
         const owner = (era === 1618) ? p.owner_1618 : p.owner_1444
         const shield = owner ? this.realmShields[owner.id] : null
+
+        // Prepare attribute flags
+        const flags = []
+        if (p.has_port) flags.push('<span class="text-blue-400">Port</span>')
+        if (p.is_island_province) flags.push('<span class="text-cyan-400">Island</span>')
+        if (p.is_gold_province) flags.push('<span class="text-yellow-500 font-bold italic">Gold</span>')
+
+        const flagsHtml = flags.length > 0
+            ? `<div class="mt-2 pt-2 border-t border-white/10 flex gap-2 text-[10px] uppercase font-bold tracking-widest">${flags.join('<span class="text-text-disabled">•</span>')}</div>`
+            : ""
+
         return `<div class="p-2.5 min-w-45 relative">
-            <div class="flex items-center gap-2"><span class="font-europa text-text-muted text-lg">t</span><div class="text-lg font-bold text-province">${this._esc(p.name)}</div></div>
-            <div class="mt-1.5 text-sm">
-                <div><span class="text-text-muted">Area:</span> ${this._entityLink("area", p.area?.id, p.area?.name)}</div>
-                <div><span class="text-text-muted">Owner:</span> ${owner ? this._entityLink("realm", owner.id, owner.name) : "Uncolonized"}</div>
-            </div>
-            ${shield ? `<div class="absolute bottom-1 right-1"><img src="${shield}" class="w-10 h-auto" /></div>` : ""}
-        </div>`
+        <div class="flex items-center gap-2">
+            <span class="font-europa text-text-muted text-lg">t</span>
+            <div class="text-lg font-bold text-province">${this._esc(p.name)}</div>
+        </div>
+        <div class="mt-1.5 text-sm">
+            <div><span class="text-text-muted">Area:</span> ${this._entityLink("area", p.area?.id, p.area?.name)}</div>
+            <div><span class="text-text-muted">Owner:</span> ${owner ? this._entityLink("realm", owner.id, owner.name) : "Uncolonized"}</div>
+        </div>
+        
+        ${flagsHtml}
+
+        ${shield ? `<div class="absolute bottom-1 right-1"><img src="${shield}" class="w-10 h-auto" /></div>` : ""}
+    </div>`
     }
 
     _popRealm(r) {
