@@ -108,8 +108,8 @@ class MapController < ApplicationController
         is_gold_province: p.is_gold_province,
         is_island_province: p.is_island_province,
         area: p.area ? { id: p.area.id, name: p.area.name } : nil,
-        owner_1444: p.owner_realm_1444&.map { |o| { id: 0.id, name: o.name } } || nil,
-        owner_1618: p.owner_realm_1618&.map { |o| { id: o.id, name: o.name } } || nil
+        owner_1444: p.owner_realm_1444 ? { id: p.owner_realm_1444.id, name: p.owner_realm_1444.name } : nil,
+        owner_1618: p.owner_realm_1618 ? { id: p.owner_realm_1618.id, name: p.owner_realm_1618.name } : nil
       }
     end
   end
