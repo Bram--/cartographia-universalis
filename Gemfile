@@ -67,7 +67,7 @@ gem "bcrypt", "~> 3.1"
 gem "kaminari", "~> 1.2"
 
 gem "ruby_llm", "~> 1.11"
-gem "rmagick", "~> 6.1"
+gem "rmagick", "~> 6.2"
 
 gem "active_storage_validations", "~> 3.0"
 
