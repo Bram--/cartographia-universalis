@@ -64,7 +64,7 @@ end
 
 gem "bcrypt", "~> 3.1"
 
-gem "kaminari", "~> 1.2"
+gem "kaminari", "~> 1.3"
 
 gem "ruby_llm", "~> 1.14"
 gem "rmagick", "~> 7.3"
