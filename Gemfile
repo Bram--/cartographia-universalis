@@ -75,7 +75,7 @@ gem "image_processing", "~> 1.14"
 
 gem "csv", "~> 3.3"
 
-gem "informers", "~> 1.2"
+gem "informers", "~> 1.3"
 gem "ruby-vips", "~> 2.3"
 
 gem "prawn", "~> 2.5"
