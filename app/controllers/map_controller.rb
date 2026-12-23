@@ -1,5 +1,5 @@
 class MapController < ApplicationController
-  before_action :verify_internal_request, only: [:data]
+  before_action :verify_internal_request, only: [ :data ]
 
   def index; end
 
