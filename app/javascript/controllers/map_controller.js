@@ -13,6 +13,7 @@ export default class extends Controller {
         era: {type: Number, default: 1444},
         image1444: String,
         image1618: String,
+        boardLawIcon: String,
         imageWidth: {type: Number, default: 7731},
         imageHeight: {type: Number, default: 4611},
     }
@@ -35,9 +36,24 @@ export default class extends Controller {
         this.layerGroups = {}
         this.mapData = null
         this.markerRegistry = new Map()
+        this.boardLawIconUrl = this.boardLawIconValue
 
         this._onDocClick = this._handleDocumentClick.bind(this)
         document.addEventListener("click", this._onDocClick)
+
+        this._onSearchBlur = (e) => {
+            if (e.relatedTarget && this.searchPanelTarget.contains(e.relatedTarget)) return
+            setTimeout(() => {
+                if (this.searchPanelTarget.contains(document.activeElement)) return
+                if (this.searchTarget.value.trim().length < 2) this.closeSearch()
+            }, 0)
+        }
+        this.searchTarget.addEventListener("blur", this._onSearchBlur)
+
+        this._onResultsMousedown = (e) => {
+            if (e.target.closest("button")) e.preventDefault()
+        }
+        this.resultsTarget.addEventListener("mousedown", this._onResultsMousedown)
 
         this._initMap()
         await this._loadData()
@@ -45,6 +61,14 @@ export default class extends Controller {
 
     disconnect() {
         document.removeEventListener("click", this._onDocClick)
+        if (this._onSearchBlur) {
+            this.searchTarget.removeEventListener("blur", this._onSearchBlur)
+            this._onSearchBlur = null
+        }
+        if (this._onResultsMousedown) {
+            this.resultsTarget.removeEventListener("mousedown", this._onResultsMousedown)
+            this._onResultsMousedown = null
+        }
         if (this.map) {
             this.map.remove();
             this.map = null
@@ -64,7 +88,17 @@ export default class extends Controller {
             maxZoom: 2,
             zoomSnap: 0.25,
             zoomDelta: 0.5,
+            wheelPxPerZoomLevel: 90,
+            wheelDebounceTime: 30,
+            wheelMinZoomDelta: 0.125,
             zoomAnimation: true,
+            zoomAnimationThreshold: 8,
+            fadeAnimation: true,
+            inertia: true,
+            inertiaDeceleration: 2500,
+            inertiaMaxSpeed: 1200,
+            easeLinearity: 0.15,
+            bounceAtZoomLimits: false,
             attributionControl: false,
             zoomControl: false
         })
@@ -204,13 +238,26 @@ export default class extends Controller {
         })
     }
 
+    openSearch() {
+        this.searchTarget.focus()
+        if (this.searchTarget.value.trim().length < 2) this._showZeroState()
+    }
+
+    _showZeroState() {
+        this.resultsTarget.innerHTML = this._zeroStateDiv() + this._poweredByDiv()
+        this.resultsTarget.classList.remove("hidden")
+    }
+
     onSearch() {
         const q = this._normalizeStr(this.searchTarget.value.trim())
-        if (q.length < 2) return this.closeSearch()
+        if (q.length < 2) {
+            if (document.activeElement === this.searchTarget) return this._showZeroState()
+            return this.closeSearch()
+        }
 
         const hits = this.allEntities.filter(e => e.searchName.includes(q)).slice(0, 30)
         if (!hits.length) {
-            this.resultsTarget.innerHTML = this._noResultDiv()
+            this.resultsTarget.innerHTML = this._noResultDiv() + this._poweredByDiv()
             this.resultsTarget.classList.remove("hidden")
             return
         }
@@ -252,12 +299,13 @@ export default class extends Controller {
             type = d.entityType, id = d.entityId
 
         const zoom = {sea: -1, area: 0, realm: 0, trade_node: 0, province: 1}
-        this.map.flyTo([lat, lng], zoom[type] ?? 0, {duration: 0.6})
+        const targetZoom = zoom[type] ?? 0
+        const currentZoom = this.map.getZoom()
+        const duration = 0.35 + 0.09 * Math.abs(targetZoom - currentZoom)
+            + 0.04 * Math.min(this.map.distance(this.map.getCenter(), L.latLng(lat, lng)) / 1000, 6)
+        const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 
-        this.closeSearch()
-        this.searchTarget.value = ""
-
-        setTimeout(() => {
+        const done = () => {
             const layer = this.markerRegistry.get(`${type}_${id}`)
             this._unpinAll()
 
@@ -275,7 +323,22 @@ export default class extends Controller {
                         .openOn(this.map)
                 }
             }
-        }, 700)
+        }
+
+        if (reducedMotion) {
+            this.map.setView([lat, lng], targetZoom, {animate: false})
+            done()
+            return
+        }
+
+        this.map.once("moveend", done)
+        this.map.flyTo([lat, lng], targetZoom, {
+            duration: Math.min(duration, 1.6),
+            easeLinearity: 0.15
+        })
+
+        this.closeSearch()
+        this.searchTarget.value = ""
     }
 
     // ═══════════════════════════════════════════
@@ -634,8 +697,37 @@ export default class extends Controller {
         return '<div class="p-4 text-center text-sm text-text-disabled">No results found</div>'
     }
 
+    _zeroStateDiv() {
+        const examples = ["Paris", "Venice", "Constantinople", "Baltic", "Spain"]
+        const chips = examples.map(name => {
+            const hit = this.allEntities.find(e => e.searchName.startsWith(this._normalizeStr(name)))
+            const attrs = hit
+                ? `data-lat="${hit.latLng.lat}" data-lng="${hit.latLng.lng}" data-entity-type="${hit.type}" data-entity-id="${hit.id}"`
+                : `data-search-example="${name}"`
+            const action = hit ? "click->map#flyToResult" : "click->map#searchExample"
+            return `<button class="px-2 py-0.5 text-xs border border-border rounded-full text-text-secondary hover:bg-surface-hover hover:text-accent cursor-pointer transition-colors" data-action="${action}" ${attrs}>${name}</button>`
+        }).join("")
+        return `<div class="p-3 text-center">` +
+            `<div class="text-sm text-text-secondary">Search realms, areas, trade nodes, seas and provinces.</div>` +
+            `<div class="text-xs text-text-muted mt-1">Jump straight to a place:</div>` +
+            `<div class="flex flex-wrap gap-1.5 justify-center mt-2">${chips}</div>` +
+            `</div>`
+    }
+
+    searchExample(e) {
+        this.searchTarget.value = e.currentTarget.dataset.searchExample
+        this.onSearch()
+        this.searchTarget.focus()
+    }
+
     _poweredByDiv() {
-        return `<div class="py-2 text-center text-xs opacity-50 border-t border-white/10 mt-1">Powered by Board Law</div>`
+        return `<a href="https://www.boardlawapp.com" target="_blank" rel="noopener" class="powered-by flex items-center justify-center gap-2 px-3 py-2.5 border-t border-border text-text-secondary no-underline transition-colors">` +
+            `<img src="${this.boardLawIconUrl}" alt="Board Law" class="w-7 h-7 shrink-0 object-contain">` +
+            `<span class="text-left leading-tight">` +
+            `<span class="block text-sm font-bold text-text-primary">Powered by Board Law</span>` +
+            `<span class="block text-xs text-text-muted">Instant rules answers for every game on your shelf</span>` +
+            `</span>` +
+            `</a>`
     }
 }
 

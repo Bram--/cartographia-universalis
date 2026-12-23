@@ -10,7 +10,8 @@
      data-map-url-value="<%= map_data_path(format: :json) %>"
      data-map-internal-app-id-value="<%= Rails.application.credentials.internal_app_id %>"
      data-map-image1444-value="1444.webp"
-     data-map-image1618-value="1618.webp">
+     data-map-image1618-value="1618.webp"
+     data-map-board-law-icon-value="<%= asset_path('board-law-icon.png') %>">
 
   <%# ═══════ LOADING SCREEN ═══════ %>
   <div class="absolute w-full bg-background h-full inset-0 z-[9999] flex items-center justify-center transition-opacity duration-800 data-[fade-out]:opacity-0 data-[fade-out]:pointer-events-none"
@@ -29,13 +30,13 @@
 
   <%# ═══════ SEARCH ═══════ %>
   <div class="absolute top-4 left-4 z-1000 w-85 bg-background border-text-primary border-1" data-map-target="searchPanel">
-    <div class="relative flex items-center">
+    <div class="relative flex items-center cursor-text" data-action="click->map#openSearch">
       <%= image_tag "logo.webp", class: "w-8 h-auto m-2", alt: "Logo" %>
       <input type="text"
              class="search-input w-full text-m outline-none transition-all duration-200"
              placeholder="Search for Realms, provinces et al."
              data-map-target="search"
-             data-action="input->map#onSearch keydown.esc->map#closeSearch"
+             data-action="input->map#onSearch keydown.esc->map#closeSearch focus->map#openSearch"
              autocomplete="off"/>
     </div>
     <div class="search-results mt-1 max-h-196 overflow-y-auto hidden"

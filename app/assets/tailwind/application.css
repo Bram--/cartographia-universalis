@@ -201,3 +201,16 @@ path.leaflet-interactive:focus {
     background: var(--color-accent-hover) !important;
     color: var(--color-accent) !important;
 }
+
+/* "Powered by Board Law" footer */
+.powered-by {
+    background: var(--color-surface);
+}
+
+.powered-by:hover {
+    background: var(--color-surface-hover);
+}
+
+.powered-by:hover .text-text-primary {
+    color: var(--color-accent);
+}
